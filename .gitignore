@@ -40,3 +40,7 @@ desktop.ini
 seguimiento/hoy.md
 seguimiento/*.log
 seguimiento/PAUSA
+
+# Código y modelos de terceros (Kronos): se descargan aparte
+externo/
+.venv-kronos/

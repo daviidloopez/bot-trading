@@ -6,7 +6,7 @@
 
 - **La volatilidad sí se puede predecir, y se confirma en otros mercados.** Es el primer resultado del proyecto que supera la réplica.
 - **El mejor compromiso es combinar tres filtros.** Mejora a la referencia en el Nasdaq y en los seis mercados de réplica.
-- **Casi todo el mérito es del filtro más simple.** En Nasdaq y EURUSD, una media exponencial de una línea consigue cerca del 90 % de la mejora posible.
+- **Casi todo el mérito es del filtro más simple.** En Nasdaq y EURUSD, una media exponencial de una línea consigue cerca del 90 % de la mejora total que hemos logrado sobre no hacer nada (volatilidad constante).
 - **La inteligencia artificial no aporta más** que una fórmula con cuatro números.
 - **Esto sirve para medir el riesgo, no para ganar dinero.** Saber cuánto se moverá no dice hacia dónde.
 
@@ -48,7 +48,7 @@ Antes se comprobó el método en 120 mercados simulados donde se conoce la volat
 | GJR-GARCH | 4 | Sí |
 | LightGBM | 4 | Sí |
 
-La Combinación no es la mejor en casi ningún mercado, pero nunca falla. Promediar modelos que se equivocan de forma distinta reduce el error, igual que promediar varias medidas ruidosas. Las seis bolsas se mueven en parte juntas, así que no son seis pruebas del todo independientes.
+La Combinación solo es la mejor en dos de los seis, pero nunca falla. Promediar modelos que se equivocan de forma distinta reduce el error, igual que promediar varias medidas ruidosas. Las seis bolsas se mueven en parte juntas, así que no son seis pruebas del todo independientes.
 
 ## 4. ¿Para qué sirve?
 

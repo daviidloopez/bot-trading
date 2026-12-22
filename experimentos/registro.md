@@ -107,6 +107,17 @@ Reglas en [protocolo_kronos.md](protocolo_kronos.md). Volatilidad diaria de BTC,
 | 67 | Dirección del día siguiente (informativo) | 47,8 % de aciertos en 184 días | Como una moneda |
 | 68 | Diagnóstico añadido después | Su volatilidad sigue la dispersión del precio (0,53) más que la agitación reciente (0,24) | Hipótesis, sin demostrar |
 
+## Réplica del cruce de medias 50/200 (22-12-2026)
+
+Reglas en la adenda 3 del [protocolo](protocolo.md). Datos: [replica_cruce.csv](../informes/replica_cruce.csv).
+
+| # | Experimento | Resultado | Conclusión |
+|---|---|---|---|
+| 70 | Cruce 50/200, solo largos, en S&P 500 1928-1985 y 6 mercados más | Principal: p = 0,016. Más Sharpe en 3 de 6 (hacían falta 5) | **No se mantiene** |
+| 71 | Control añadido después: ¿reduce las caídas más que entrar y salir al azar el mismo tiempo? | Cae menos que comprar y mantener en 7 de 7, pero solo en 4 mejor que el azar (≤ 1 % de las veces) | Pista sobre las caídas, sin demostrar |
+
+Los índices no incluyen dividendos, y eso favorece al cruce: comprar y mantener los habría cobrado siempre.
+
 ## Exploraciones sueltas
 
 Miradas rápidas a los datos de desarrollo, sin protocolo previo. Sirven para entender, no para aprobar nada, pero también cuentan como intentos.

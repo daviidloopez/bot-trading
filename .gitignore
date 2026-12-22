@@ -35,3 +35,8 @@ desktop.ini
 
 # Configuración local
 .claude/
+
+# Medidor diario: lo que genera cada usuario
+seguimiento/hoy.md
+seguimiento/*.log
+seguimiento/PAUSA

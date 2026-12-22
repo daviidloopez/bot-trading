@@ -219,20 +219,27 @@ def predecir_por_anios(d: Datos, primer_anio: int, h: int = 1, lista=None):
     return H, params, cuantiles
 
 
+def montar_datos(activo: str, velas: pd.DataFrame, cierre_1h: pd.Series | None = None) -> tuple[Datos, pd.DatetimeIndex]:
+    """Convierte velas diarias (y horarias en BTC) en la entrada de los modelos."""
+    r = (100 * np.log(velas.close).diff()).dropna()
+    fina = None
+    if activo == "NDX":                       # Parkinson: varianza a partir del máximo y el mínimo del día
+        fina = (100 * np.log(velas.high / velas.low)) ** 2 / (4 * np.log(2))
+    if activo == "BTCEUR":                    # suma de los 24 retornos horarios al cuadrado
+        rh = 100 * np.log(cierre_1h).diff()
+        # Tras un hueco grande el primer "retorno horario" abarcaría muchos días: no vale
+        rh = rh[rh.index.to_series().diff() <= pd.Timedelta(hours=6)]
+        fina = (rh ** 2).groupby(rh.index.normalize()).sum()
+        r = r[r.index >= pd.Timestamp("2016-04-18", tz="UTC")]
+    if fina is not None:                      # donde no haya medida fina, el retorno del día al cuadrado
+        fina = fina.reindex(r.index).fillna(r ** 2).to_numpy()
+    ventanas = (1, 7, 30) if activo == "BTCEUR" else (1, 5, 22)
+    return Datos(r.to_numpy(), r.index.year.to_numpy(), ventanas, fina), r.index
+
+
 def cargar_datos(activo: str) -> tuple[Datos, pd.DatetimeIndex, int]:
     """Datos de desarrollo de un activo y primer año de evaluación (fijado en el protocolo)."""
     from src.data import cargar, cargar_horarias
-    c = cargar({"EURUSD": "BCE_EURUSD"}.get(activo, activo))
-    r = (100 * np.log(c.close).diff()).dropna()
-    fina, primero = None, {"EURUSD": 2003, "NDX": 1990, "BTCEUR": 2019}[activo]
-    if activo == "NDX":                       # Parkinson: varianza a partir del máximo y el mínimo del día
-        fina = (100 * np.log(c.high / c.low)) ** 2 / (4 * np.log(2))
-    if activo == "BTCEUR":                    # suma de los 24 retornos horarios al cuadrado
-        x = cargar_horarias().close
-        rh = 100 * np.log(x).diff()
-        fina = (rh ** 2).groupby(rh.index.normalize()).sum()
-        r = r[r.index >= pd.Timestamp("2016-04-18", tz="UTC")]
-    if fina is not None:
-        fina = fina.reindex(r.index).ffill().to_numpy()
-    ventanas = (1, 7, 30) if activo == "BTCEUR" else (1, 5, 22)
-    return Datos(r.to_numpy(), r.index.year.to_numpy(), ventanas, fina), r.index, primero
+    velas = cargar({"EURUSD": "BCE_EURUSD"}.get(activo, activo))
+    d, fechas = montar_datos(activo, velas, cargar_horarias().close if activo == "BTCEUR" else None)
+    return d, fechas, {"EURUSD": 2003, "NDX": 1990, "BTCEUR": 2019}[activo]

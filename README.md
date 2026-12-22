@@ -13,7 +13,7 @@ Se parte de la hipótesis nula: **el mercado es un paseo aleatorio y ninguna reg
 
 - Los criterios para aprobar se escriben y se guardan en Git **antes** de ver los resultados.
 - Siempre con costes, sin apalancamiento y comparando con comprar y mantener.
-- Los datos de 2025 en adelante están **bajo llave** y no se han usado.
+- Los datos de 2025 en adelante están **bajo llave**: no se ha evaluado nada con ellos. El medidor diario solo los lee como entrada.
 - Se cuenta cuántas cosas se han probado, y se anotan también las que salen mal.
 
 ## Resultados
@@ -49,6 +49,10 @@ No significa que "nada funcione". Con un solo activo, el método solo detecta ve
 
 ![Sharpe por décadas de la tendencia en nueve divisas](informes/graficos/declive_divisas.png)
 
+### En marcha: un medidor de riesgo con datos nuevos
+
+Desde el 23-12-2026, un programa apunta cada mañana cuánto espera que se mueva cada activo y después lo compara con lo ocurrido. No opera. Los parámetros están congelados con datos hasta 2024 y las [reglas](experimentos/protocolo_medidor.md) se fijaron antes de empezar. Las instrucciones están en [`seguimiento/`](seguimiento/LEEME.md).
+
 Lectura recomendada: informes [1 (estrategias)](informes/01_primera_ronda.md), [2 (literatura)](informes/02_que_dice_la_literatura.md), [3 (volatilidad)](informes/03_prediccion_volatilidad.md) y [4 (tendencia en muchos mercados)](informes/04_tendencia_muchos_mercados.md).
 
 ## Cómo funciona
@@ -64,6 +68,7 @@ datos  →  señal  →  posición (con un día de retraso)  →  costes  →  m
 | `tests/` | Pruebas automáticas, incluida la de que ninguna estrategia mira el futuro |
 | `experimentos/` | Protocolo escrito de antemano y registro de todas las pruebas |
 | `informes/` | Resultados, tablas y gráficos |
+| `seguimiento/` | Medidor diario de riesgo y su registro de predicciones |
 
 La batería de validación incluye un test de permutación con corrección por pruebas múltiples, Sharpe deflactado, probabilidad de sobreajuste (CSCV), bootstrap por bloques, walk-forward y réplica en otros mercados.
 

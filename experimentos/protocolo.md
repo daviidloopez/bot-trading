@@ -83,3 +83,17 @@ mantener en al menos 5 de los 6 mercados de apoyo.
 la rentabilidad crece con la varianza, en los que esta regla no debería aportar nada.
 
 Fuera de EE. UU. no tenemos el tipo de interés local, así que en DAX, FTSE, Nikkei y Hang Seng se compara sin descontar la caja (a los dos por igual).
+
+---
+
+# Adenda 2: detalle de los análisis informativos (sección 6)
+
+> Escrita antes de ejecutarlos. No pueden aprobar nada; sirven para aprender y decidir la siguiente ronda.
+
+- **Rejillas:** cuatro familias (cruce de medias, momentum, Donchian y RSI), 80 configuraciones por activo. Se calcula la PBO con 16 bloques y un walk-forward
+  anual que cada enero elige, entre todas, la mejor hasta la fecha (mínimo 4 años de historia).
+- **Machine learning:** predecir si el activo sube en las 5 velas siguientes. Variables: retornos pasados (1, 5, 21, 63 y 252 velas) divididos por la
+  volatilidad, cociente de volatilidades, RSI 14 y distancia a la media de 200. Regresión logística y LightGBM con parámetros fijos, sin
+  ajustarlos. Reentreno anual solo con el pasado y 5 velas de purga. Posición = media de las 5 últimas señales.
+- **Trampa a propósito:** el mismo LightGBM evaluado con partición aleatoria, para medir cuánto engaña.
+- **Cartera:** un tercio en cada activo, comprado frente a momentum 1+3+12 meses.

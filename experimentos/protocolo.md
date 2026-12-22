@@ -59,3 +59,27 @@ Aprobar en desarrollo **no** es "funciona": da derecho a gastar la única bala d
 - **Elegimos activos ganadores:** Nasdaq y Bitcoin se estudian hoy precisamente porque subieron muchísimo.
 - **El test no es del todo virgen:** la IA que escribe el código (Claude) se entrenó con textos que llegan hasta 2026 y conoce a grandes rasgos lo ocurrido en 2025 y 2026.
   La única prueba realmente limpia es el paper trading hacia delante.
+
+---
+
+# Adenda 1: réplica de la única candidata
+
+> Escrita **después** de la ronda 1 (aprobó 1 de 43: "Comprado + volatilidad objetivo" en Nasdaq) y **antes** de ver ningún dato de los
+> mercados de abajo.
+
+**Por qué:** su p corregido (0,029) solo descuenta las 12 pruebas del Nasdaq. Descontando también que miramos tres activos sería ≈ 0,09
+(Bonferroni × 3), que no es significativo. Hace falta evidencia independiente sin gastar el test.
+
+**Qué:** la misma regla, sin tocar un solo parámetro, en:
+- **S&P 500 de 1928 a 1985**: otro índice y otra época, anterior a todos nuestros datos. Es la prueba principal.
+- S&P 500 desde 1986, Russell 2000, DAX, FTSE 100, Nikkei 225 y Hang Seng hasta 2024. Están correlacionados entre sí y con el
+  Nasdaq, así que cuentan como apoyo, no como seis pruebas independientes.
+- QQQ (fondo real, con dividendos), como comprobación de que no depende de usar el índice.
+
+**La candidata se mantiene solo si** (a) en el S&P 500 de 1928-1985 el test de momento da p < 0,05 **y** (b) mejora el Sharpe de comprar y
+mantener en al menos 5 de los 6 mercados de apoyo.
+
+**También se mira** (informativo): sensibilidad a la ventana de volatilidad (10 a 120 días), y un control en mercados sintéticos donde
+la rentabilidad crece con la varianza, en los que esta regla no debería aportar nada.
+
+Fuera de EE. UU. no tenemos el tipo de interés local, así que en DAX, FTSE, Nikkei y Hang Seng se compara sin descontar la caja (a los dos por igual).

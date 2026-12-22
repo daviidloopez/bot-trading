@@ -1,0 +1,16 @@
+{
+ "Sin corregir":{
+  "Sin nada (paseo aleatorio), 25 años":0.24,
+  "Solo sube (deriva), 25 años":0.31,
+  "Tendencia moderada, 25 años":0.5,
+  "Tendencia fuerte, 25 años":0.995,
+  "Tendencia fuerte, 10 años":0.84
+ },
+ "Corregido":{
+  "Sin nada (paseo aleatorio), 25 años":0.015,
+  "Solo sube (deriva), 25 años":0.025,
+  "Tendencia moderada, 25 años":0.065,
+  "Tendencia fuerte, 25 años":0.9,
+  "Tendencia fuerte, 10 años":0.41
+ }
+}

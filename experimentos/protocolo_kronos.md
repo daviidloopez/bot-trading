@@ -23,6 +23,9 @@ En su artículo se compara con ARCH y GARCH, pero no aparece el HAR, que en nues
 | **HAR** (el rival) | Medias de 1, 7 y 30 días, ajustado con datos hasta junio de 2024 y después congelado |
 | EMA 0,94, últimas 24 h, y media de las mismas 488 horas | Referencias sencillas |
 
+**Detalle de cálculo, fijado antes de ejecutar:** en los futuros de Kronos se suman los 23 retornos entre velas generadas, como en la fórmula del artículo, y se multiplica
+por 24/23. El salto entre la última vela real y la primera generada no se cuenta, porque mezcla un precio real con uno reconstruido por el modelo.
+
 El factor de calibración se calcula con los días de 2024 anteriores a cada predicción. Incluye meses que Kronos pudo ver, pero solo se usa para la escala.
 
 ## 3. Qué hace falta para decir que Kronos aporta algo

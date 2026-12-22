@@ -13,6 +13,7 @@ data/raw/
 data/processed/
 *.parquet
 *.csv
+!informes/*.csv
 
 # Secretos (claves de API)
 .env

@@ -1,0 +1,13 @@
+estrategia,BCE (bueno),Yahoo (malo)
+Comprar y mantener,-0.2042,-0.1358
+Cruce medias 50/200 [LC],-0.0456,0.0279
+Precio > media 200 [LC],0.261,0.1087
+Momentum 12 meses [LC],-0.3297,-0.4167
+Momentum 1+3+12 meses [LC],-0.1264,-0.3343
+Donchian 20/10 [LC],-0.0696,-0.1297
+Donchian 55/20 [LC],-0.0472,-0.074
+RSI 14 (30/70) [LC],-0.0357,0.3203
+"Bollinger 20,2 [LC]",-0.1751,0.2226
+RSI 2 con tendencia [LC],-0.016,0.279
+Momentum 12m + filtro volatilidad [LC],-0.4771,-0.5245
+Momentum 12m + volatilidad objetivo [LC],-0.3461,-0.2985

@@ -83,6 +83,20 @@ def control(semillas):
     return fuera
 
 
+def por_tramos():
+    """¿Viene la ventaja del Nasdaq de una sola época? Por tramos y sin la burbuja (1998-2003)."""
+    m = cargar_mercado("NDX")
+    d = inicio_evaluacion(m)
+    b, e = backtest(m, comprar_y_mantener(m), desde=d), backtest(m, volatilidad_objetivo(m.cierre), desde=d)
+    x = m.exceso[m.exceso.index >= d]
+    for q in np.array_split(np.arange(len(b)), 4):
+        s1, s2 = metrics.sharpe(b.neto.iloc[q], 252), metrics.sharpe(e.neto.iloc[q], 252)
+        print(f"  {b.index[q[0]].date()} a {b.index[q[-1]].date()}: comprar {s1:.2f} | volatilidad {s2:.2f}")
+    f = (b.index < "1998-01-01") | (b.index >= "2004-01-01")
+    p, _ = val.test_momento(e.pos[f].to_numpy(), x[f].to_numpy())
+    print(f"  sin 1998-2003: comprar {metrics.sharpe(b.neto[f], 252):.2f} | volatilidad {metrics.sharpe(e.neto[f], 252):.2f} | p = {p[0]:.3f}")
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     descargar()
@@ -96,3 +110,5 @@ if __name__ == "__main__":
     a, b = t.p[0] < 0.05, int((t.dif[1:7] > 0).sum())
     print(f"\n(a) S&P 1928-1985 p<0,05: {a} | (b) mejoran {b} de 6 | se mantiene: {bool(a and b >= 5)}")
     print(f"Control sintético (rentabilidad ∝ varianza): salta el {falsas:.1%} de 150 mercados")
+    print("Nasdaq por tramos (Sharpe):")
+    por_tramos()

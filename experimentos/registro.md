@@ -2,6 +2,70 @@
 
 > Cada prueba se anota aquí, **también las que salen mal**. Así se evita el *data snooping*: si pruebas 50 cosas y solo recuerdas la que salió bien, te engañas.
 
-| # | Fecha | Fase | Activo | Temporalidad | Idea / estrategia | Parámetros | Periodo | Sharpe | Máx. DD | CAGR | Nº ops | ¿Supera a comprar y mantener? | Conclusión |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 |  |  |  |  |  |  |  |  |  |  |  |  |  |
+## Ronda 1: estrategias de libro (22-12-2026)
+
+Velas diarias, periodo de desarrollo, con costes. Reglas en [protocolo.md](protocolo.md); tabla completa en [estrategias.csv](../informes/estrategias.csv).
+LC = largos y cortos; SL = solo largos. *p corr.* = probabilidad de verlo por suerte, contando todas las pruebas de ese activo.
+
+| # | Activo | Estrategia | Periodo | Sharpe | Máx. caída | CAGR | Nº ops | p corr. | ¿Más Sharpe que comprar y mantener? | Criterios cumplidos |
+|---|---|---|---|---|---|---|---|---|---|---|
+| — | EURUSD | Comprar y mantener | 1999-2024 | −0,01 | −44 % | 1,0 % | 1 |  |  | referencia |
+| 1 | EURUSD | Cruce medias 50/200 [LC] | 1999-2024 | 0,03 | −27 % | 1,4 % | 43 | 0,95 | Sí | 2 de 5 |
+| 2 | EURUSD | Precio > media 200 [LC] | 1999-2024 | 0,24 | −26 % | 3,4 % | 173 | 0,46 | Sí | 3 de 5 |
+| 3 | EURUSD | Momentum 12 meses [LC] | 1999-2024 | −0,04 | −49 % | 0,8 % | 174 | 0,99 | No | 2 de 5 |
+| 4 | EURUSD | Momentum 1+3+12 meses [LC] | 1999-2024 | 0,08 | −29 % | 1,9 % | 408 | 0,75 | Sí | 3 de 5 |
+| 5 | EURUSD | Donchian 20/10 [LC] | 1999-2024 | −0,03 | −40 % | 1,0 % | 287 | 0,97 | No | 0 de 5 |
+| 6 | EURUSD | Donchian 55/20 [LC] | 1999-2024 | 0,13 | −28 % | 2,3 % | 113 | 0,72 | Sí | 3 de 5 |
+| 7 | EURUSD | RSI 14 (30/70) [LC] | 1999-2024 | −0,07 | −18 % | 1,1 % | 86 | 1,00 | No | 0 de 5 |
+| 8 | EURUSD | Bollinger 20,2 [LC] | 1999-2024 | −0,20 | −30 % | 0,0 % | 207 | 1,00 | No | 0 de 5 |
+| 9 | EURUSD | RSI 2 con tendencia [LC] | 1999-2024 | 0,04 | −18 % | 1,7 % | 265 | 0,88 | Sí | 1 de 5 |
+| 10 | EURUSD | Momentum 12m + filtro volatilidad [LC] | 1999-2024 | −0,16 | −51 % | 0,0 % | 282 | 1,00 | No | 1 de 5 |
+| 11 | EURUSD | Momentum 12m + volatilidad objetivo [LC] | 1999-2024 | −0,04 | −46 % | 0,9 % | 174 | 0,99 | No | 2 de 5 |
+| — | BTCEUR | Comprar y mantener | 2015-2024 | 1,29 | −83 % | 92,8 % | 1 |  |  | referencia |
+| 12 | BTCEUR | Cruce medias 50/200 [LC] | 2015-2024 | 0,82 | −82 % | 39,2 % | 16 | 0,73 | No | 0 de 5 |
+| 13 | BTCEUR | Precio > media 200 [LC] | 2015-2024 | 0,83 | −88 % | 41,0 % | 62 | 0,60 | No | 0 de 5 |
+| 14 | BTCEUR | Momentum 12 meses [LC] | 2015-2024 | 0,98 | −89 % | 55,7 % | 32 | 0,88 | No | 0 de 5 |
+| 15 | BTCEUR | Momentum 1+3+12 meses [LC] | 2015-2024 | 1,13 | −73 % | 56,6 % | 158 | 0,18 | No | 0 de 5 |
+| 16 | BTCEUR | Donchian 20/10 [LC] | 2015-2024 | 0,70 | −84 % | 27,9 % | 129 | 0,20 | No | 0 de 5 |
+| 17 | BTCEUR | Donchian 55/20 [LC] | 2015-2024 | 0,81 | −77 % | 35,8 % | 54 | 0,50 | No | 0 de 5 |
+| 18 | BTCEUR | RSI 14 (30/70) [LC] | 2015-2024 | −0,81 | −99 % | −41,6 % | 52 | 1,00 | No | 0 de 5 |
+| 19 | BTCEUR | Bollinger 20,2 [LC] | 2015-2024 | −1,15 | −100 % | −54,9 % | 103 | 1,00 | No | 0 de 5 |
+| 20 | BTCEUR | RSI 2 con tendencia [LC] | 2015-2024 | −0,15 | −75 % | −9,6 % | 145 | 0,99 | No | 0 de 5 |
+| 21 | BTCEUR | Cruce medias 50/200 [SL] | 2015-2024 | 1,25 | −66 % | 76,2 % | 8 | 0,90 | No | 0 de 5 |
+| 22 | BTCEUR | Precio > media 200 [SL] | 2015-2024 | 1,33 | −66 % | 80,9 % | 31 | 0,57 | Sí | 1 de 5 |
+| 23 | BTCEUR | Momentum 12 meses [SL] | 2015-2024 | 1,26 | −80 % | 81,7 % | 16 | 0,94 | No | 0 de 5 |
+| 24 | BTCEUR | Momentum 1+3+12 meses [SL] | 2015-2024 | 1,40 | −59 % | 71,7 % | 79 | 0,14 | Sí | 1 de 5 |
+| 25 | BTCEUR | Donchian 20/10 [SL] | 2015-2024 | 1,31 | −68 % | 63,5 % | 71 | 0,15 | Sí | 1 de 5 |
+| 26 | BTCEUR | Donchian 55/20 [SL] | 2015-2024 | 1,46 | −58 % | 75,6 % | 27 | 0,11 | Sí | 3 de 5 |
+| 27 | BTCEUR | RSI 14 (30/70) [SL] | 2015-2024 | 0,47 | −58 % | 11,0 % | 20 | 1,00 | No | 0 de 5 |
+| 28 | BTCEUR | Bollinger 20,2 [SL] | 2015-2024 | 0,09 | −80 % | −3,7 % | 46 | 1,00 | No | 0 de 5 |
+| 29 | BTCEUR | RSI 2 con tendencia [SL] | 2015-2024 | 0,14 | −39 % | 0,4 % | 86 | 1,00 | No | 0 de 5 |
+| 30 | BTCEUR | Comprado + filtro volatilidad [SL] | 2015-2024 | 1,03 | −80 % | 53,0 % | 47 | 1,00 | No | 0 de 5 |
+| 31 | BTCEUR | Comprado + volatilidad objetivo [SL] | 2015-2024 | 1,24 | −73 % | 70,6 % | 1 | 1,00 | No | 0 de 5 |
+| — | NDX | Comprar y mantener | 1986-2024 | 0,52 | −83 % | 14,1 % | 1 |  |  | referencia |
+| 32 | NDX | Cruce medias 50/200 [SL] | 1986-2024 | 0,61 | −40 % | 14,0 % | 24 | 0,46 | Sí | 4 de 5 |
+| 33 | NDX | Precio > media 200 [SL] | 1986-2024 | 0,56 | −56 % | 12,1 % | 135 | 0,68 | Sí | 4 de 5 |
+| 34 | NDX | Momentum 12 meses [SL] | 1986-2024 | 0,56 | −46 % | 13,2 % | 67 | 0,80 | Sí | 3 de 5 |
+| 35 | NDX | Momentum 1+3+12 meses [SL] | 1986-2024 | 0,53 | −36 % | 9,7 % | 254 | 0,56 | Sí | 2 de 5 |
+| 36 | NDX | Donchian 20/10 [SL] | 1986-2024 | 0,36 | −44 % | 7,2 % | 237 | 0,99 | No | 0 de 5 |
+| 37 | NDX | Donchian 55/20 [SL] | 1986-2024 | 0,45 | −43 % | 8,5 % | 110 | 0,89 | No | 0 de 5 |
+| 38 | NDX | RSI 14 (30/70) [SL] | 1986-2024 | 0,11 | −45 % | 3,6 % | 45 | 1,00 | No | 0 de 5 |
+| 39 | NDX | Bollinger 20,2 [SL] | 1986-2024 | 0,29 | −47 % | 6,8 % | 160 | 0,96 | No | 0 de 5 |
+| 40 | NDX | RSI 2 con tendencia [SL] | 1986-2024 | 0,39 | −37 % | 6,7 % | 316 | 0,31 | No | 0 de 5 |
+| 41 | NDX | Comprado + filtro volatilidad [SL] | 1986-2024 | 0,58 | −81 % | 13,3 % | 136 | 0,36 | Sí | 4 de 5 |
+| 42 | NDX | Comprado + volatilidad objetivo [SL] | 1986-2024 | 0,67 | −52 % | 13,8 % | 1 | 0,03 | Sí | 5 de 5 |
+| 43 | NDX | Cambio de mes [SL] | 1986-2024 | 0,43 | −35 % | 7,6 % | 460 | 0,30 | No | 0 de 5 |
+
+## Otros experimentos (22-12-2026)
+
+| # | Experimento | Resultado | Conclusión |
+|---|---|---|---|
+| 44 | Calibración con 1.000 mercados sintéticos | 1,5 % de falsas alarmas; detecta el 90 % de las tendencias fuertes y el 6,5 % de las moderadas (25 años) | Instrumento prudente y poco sensible |
+| 45 | Réplica de la candidata (volatilidad objetivo) en S&P 500 1928-1985 y 6 mercados más | p = 0,70 en la prueba principal; mejora en 4 de 6 | **No se mantiene** |
+| 46 | Candidata en el Nasdaq sin 1998-2003 | Sharpe 0,73 frente a 0,64; p = 0,005 | No la explica la burbuja. Sin explicar |
+| 47 | 80 configuraciones por activo, PBO y walk-forward | PBO entre 41 % y 67 %; el walk-forward solo mejora a comprar y mantener en EURUSD (0,11 frente a −0,15) | Optimizar es casi lanzar una moneda |
+| 48 | Regresión logística y LightGBM a 5 días | AUC entre 0,48 y 0,53; ningún p < 0,05 | Sin capacidad de predicción demostrable |
+| 49 | LightGBM con partición aleatoria (trampa) | AUC entre 0,59 y 0,63 | Mezclar pasado y futuro engaña |
+| 50 | Mismas estrategias con EURUSD de Yahoo y del BCE | RSI 14 pasa de −0,04 a 0,32 con los datos malos | Se descarta Yahoo para EURUSD |
+| 51 | Bitcoin con Yahoo y con Bitstamp desde 2017 | El Sharpe cambia 0,04 de media y 0,10 como mucho | La fuente no altera las conclusiones |
+| 52 | Cartera de un tercio por activo, 2015-2024 | Momentum: Sharpe 1,44 y caída del 24 %. Comprada: 1,35 y 44 % | Pista a favor de diversificar; pocos años |

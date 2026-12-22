@@ -8,3 +8,7 @@ yfinance
 ccxt
 pyarrow
 pytest
+
+# Machine learning
+scikit-learn
+lightgbm

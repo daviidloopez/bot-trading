@@ -1,0 +1,36 @@
+# Entorno virtual
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Datos (se regeneran con src/data.py)
+data/raw/
+data/processed/
+*.parquet
+*.csv
+
+# Secretos (claves de API)
+.env
+*.key
+secrets*
+
+# Modelos pesados
+*.pt
+*.pth
+models/
+
+# Sistema
+.vscode/
+Thumbs.db
+desktop.ini
+
+# Certificados locales (se regeneran solos)
+*.pem
+
+# Configuración local
+.claude/

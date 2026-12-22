@@ -1,0 +1,10 @@
+# Datos, estadística y gráficos
+numpy
+pandas
+matplotlib
+scipy
+statsmodels
+yfinance
+ccxt
+pyarrow
+pytest

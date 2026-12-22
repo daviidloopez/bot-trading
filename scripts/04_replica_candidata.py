@@ -42,10 +42,11 @@ def mercado(nombre, columna="close", desde=None, hasta=None, con_caja=True) -> M
     return Mercado(nombre, c, c.pct_change().fillna(0) - caja, caja, dias, 252, base.coste, 0.0, 0.0)
 
 
-def medir(nombre, m, n=20) -> dict:
+def medir(nombre, m, n=20, estrategia=None) -> dict:
     d = inicio_evaluacion(m)
     b = backtest(m, comprar_y_mantener(m), desde=d)
-    e = backtest(m, volatilidad_objetivo(m.cierre, n=n), desde=d)
+    posicion = estrategia(m.cierre) if estrategia else volatilidad_objetivo(m.cierre, n=n)
+    e = backtest(m, posicion, desde=d)
     p, _ = val.test_momento(e.pos.to_numpy(), m.exceso[m.exceso.index >= d].to_numpy())
     ic = val.bootstrap_sharpe(e.neto.to_numpy()[:, None], b.neto.to_numpy(), 252, B=600)[0]
     rb, re = metrics.resumen(b, 252), metrics.resumen(e, 252)

@@ -97,3 +97,17 @@ Fuera de EE. UU. no tenemos el tipo de interés local, así que en DAX, FTSE, Ni
   ajustarlos. Reentreno anual solo con el pasado y 5 velas de purga. Posición = media de las 5 últimas señales.
 - **Trampa a propósito:** el mismo LightGBM evaluado con partición aleatoria, para medir cuánto engaña.
 - **Cartera:** un tercio en cada activo, comprado frente a momentum 1+3+12 meses.
+
+---
+
+# Adenda 3: réplica del cruce de medias 50/200
+
+> Escrita **antes** de probar esta estrategia fuera de los tres activos de la ronda 1.
+
+El cruce de medias 50/200, solo largos, no aprobó en el Nasdaq (p corregido 0,46), pero tuvo casi la misma ganancia que comprar y mantener con la mitad de caída.
+Se repite sin tocar nada en los mismos mercados y con el mismo listón que la adenda 1:
+
+- **(a)** p < 0,05 en el S&P 500 de 1928 a 1985, **y** (b) más Sharpe que comprar y mantener en al menos 5 de los 6 mercados de apoyo.
+- Informativo: en cuántos mercados reduce la caída máxima.
+
+Estos mercados ya se usaron con otra estrategia, así que cuenta como un intento más.

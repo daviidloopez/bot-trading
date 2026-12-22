@@ -91,7 +91,42 @@ def divisas():
     return {"hasta_1990": fa, "desde_1991": fb, "p_diferencia": p_dif, "confirma": bool(ok), "decadas": {int(k): v for k, v in dec.items()}}
 
 
+def divisas_con_intereses():
+    """Control posterior (no estaba en el protocolo): ¿infla el resultado antiguo no contar los intereses?
+
+    Seis divisas con tipo a 3 meses publicado (OCDE, en FRED). Cada una entra en la cartera
+    cuando hay dato de su tipo; se compara la misma cartera contando y sin contar los intereses.
+    """
+    from concurrent.futures import ThreadPoolExecutor
+
+    from src.certificados import preparar_certificados
+    pais = {"CAD": "CA", "AUD": "AU", "NZD": "NZ", "CHF": "CH", "NOK": "NO", "SEK": "SE", "USD": "US"}
+    preparar_certificados()
+
+    def tipo(k):
+        t = data._con_cache(f"TIPO_{k}", lambda: data._fred(f"IR3TIB01{pais[k]}M156N"), False).close
+        t.index = pd.DatetimeIndex(t.index).tz_localize("UTC")
+        return t[t.index < data.INICIO_TEST].shift(1)            # dato del mes anterior: ya publicado
+    with ThreadPoolExecutor(4) as g:
+        tipos = dict(zip(pais, g.map(tipo, pais)))
+    p = universo.precios_divisas()[[k for k in pais if k != "USD"]]
+    dias = p.index.to_series().diff().dt.days.fillna(0)
+    diario = lambda t: t.reindex(p.index.union(t.index)).ffill(limit=70).reindex(p.index).shift(1) / 100 * dias / 365
+    dif = pd.DataFrame({k: diario(tipos[k]) - diario(tipos["USD"]) for k in p})
+    hay = dif.notna()
+    x = p.pct_change().fillna(0)
+    w = c.solo_fin_de_mes(c.senal(p)) * c.solo_fin_de_mes(c.tamanos(p)) * hay.shift(-1, fill_value=False)
+    ini = hay.sum(axis=1).ge(3).idxmax()
+    print(f"\nControl con intereses, desde {ini.date()} (tipos desde: { {k: str(hay[k].idxmax().date()) for k in p} })")
+    sal = {}
+    for n, e in (("sin intereses", x), ("con intereses", x + dif.fillna(0))):
+        r = c.simular(w, e, 0.0002, desde=ini).neto
+        sal[n] = {"hasta_1990": ficha(r[r.index < "1991"])["sharpe"], "desde_1991": ficha(r[r.index >= "1991"])["sharpe"]}
+        print(f"  {n}: hasta 1990 {sal[n]['hasta_1990']:.2f} | 1991-2024 {sal[n]['desde_1991']:.2f}")
+    return sal
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    sal = {"fondos": fondos(), "divisas": divisas()}
+    sal = {"fondos": fondos(), "divisas": divisas(), "control_intereses": divisas_con_intereses()}
     (RAIZ / "informes" / "ronda3.json").write_text(json.dumps(sal, ensure_ascii=False, indent=1, default=float), encoding="utf-8")

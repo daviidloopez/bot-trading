@@ -43,7 +43,13 @@ No significa que "nada funcione". Con un solo activo, el método solo detecta ve
 
 ![Volatilidad predicha el día antes frente al movimiento real del Nasdaq](informes/graficos/envolvente_nasdaq.png)
 
-Lectura recomendada: informes [1 (estrategias)](informes/01_primera_ronda.md), [2 (literatura)](informes/02_que_dice_la_literatura.md) y [3 (volatilidad)](informes/03_prediccion_volatilidad.md).
+### Ronda 3: ¿funciona la tendencia sumando muchos mercados?
+
+**No se puede demostrar.** Con 26 fondos cotizados entre 2008 y 2024 no pasa ninguno de los cuatro criterios. En divisas la misma regla sí funcionó hasta los 90, y la ventaja se fue apagando:
+
+![Sharpe por décadas de la tendencia en nueve divisas](informes/graficos/declive_divisas.png)
+
+Lectura recomendada: informes [1 (estrategias)](informes/01_primera_ronda.md), [2 (literatura)](informes/02_que_dice_la_literatura.md), [3 (volatilidad)](informes/03_prediccion_volatilidad.md) y [4 (tendencia en muchos mercados)](informes/04_tendencia_muchos_mercados.md).
 
 ## Cómo funciona
 

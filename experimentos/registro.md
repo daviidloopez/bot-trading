@@ -83,3 +83,14 @@ Reglas en [protocolo_ronda2.md](protocolo_ronda2.md). Mejora = diferencia de QLI
 | 57 | Réplica en 6 bolsas | Combinación 6 de 6, HAR intradía 5, GJR 4, LightGBM 4 (hacían falta 4) | **Se mantienen** |
 | 58 | VaR del 1 % en Nasdaq | Campana normal: 1,6-2,2 % de fallos. Distribución real: 1,1-1,3 % en los modelos de filtro | La campana normal subestima el riesgo |
 | 59 | Predicción a 21 días (informativo) | Combinación: +0,048 en Nasdaq, +0,017 en EURUSD, +0,160 en BTC | Misma lectura |
+
+## Ronda 3: tendencia en muchos mercados (22-12-2026)
+
+Reglas en [protocolo_ronda3.md](protocolo_ronda3.md).
+
+| # | Experimento | Resultado | Conclusión |
+|---|---|---|---|
+| 60 | Tendencia 1+3+12 meses en 26 fondos, largos y cortos, 2008-2024 | Sharpe 0,18; p del momento 0,34; en condiciones duras −0,06 | **No aprueba** (0 de 4 criterios) |
+| 61 | Igual, solo largos (informativo) | Sharpe 0,33; alfa +0,6 % anual (p = 0,25) | No demostrado |
+| 62 | La misma regla en 9 divisas, 1972-2024 | Sharpe 1,02 hasta 1990 y 0,13 después; diferencia p = 0,002 | **Se confirma** el declive |
+| 63 | Control añadido después: seis divisas contando los intereses | 0,96 hasta 1990 y 0,06 después | Los intereses no explican el declive |

@@ -1,39 +1,51 @@
 # Medidor diario de riesgo
 
-Cada mañana a las 08:30 tu ordenador calcula cuánto puede moverse cada activo en su próxima sesión y lo apunta. **No opera, no usa dinero y no dice hacia dónde irá el precio.**
+Cada día calcula cuánto puede moverse cada activo (Nasdaq 100, EURUSD y Bitcoin en euros) en su próxima sesión, lo apunta y después lo compara con lo que ocurrió. **No opera, no usa dinero y no dice hacia dónde irá el precio.**
 
-## Qué mirar
+## Ponerlo en marcha
 
-Abre **`hoy.md`**, que se actualiza solo. Ejemplo de cómo se lee una fila:
+Con el entorno del [README](../README.md) ya creado y los datos descargados:
+
+```powershell
+python -m src.medidor
+```
+
+Para que se ejecute solo cada mañana en Windows:
+
+```powershell
+.\scripts\programar_medidor.ps1
+```
+
+El ordenador tiene que estar encendido y con la sesión iniciada. Si a esa hora está apagado, lo hará al encenderlo.
+
+## Cómo leer el resultado
+
+Abre `seguimiento/hoy.md`. Un ejemplo de fila:
 
 > *Nasdaq 100 · ±1,9 % · 3,3 % · 5,0 % · agitado*
 
 - Lo normal es que se mueva alrededor de un 1,9 %, arriba o abajo.
 - Solo 1 de cada 20 días debería caer más de un 3,3 %, y solo 1 de cada 100, más de un 5,0 %.
-- "Agitado" es comparado con su propia historia hasta 2024: está en el 25 % de días con más volatilidad.
+- "Agitado" es en comparación con su propia historia hasta 2024: está en el 25 % de días con más volatilidad.
 
 ## Los archivos
 
-| Archivo | Qué es | ¿En GitHub? |
-|---|---|---|
-| `hoy.md` | El resumen para leer | No, cambia cada día |
-| `predicciones.csv` | Todas las predicciones. Solo crece, nunca se corrige | Sí |
-| `parametros.json` | Los números de los modelos, congelados con datos hasta 2024 | Sí |
-| `medidor.log` | El diario técnico, por si algo falla | No |
+| Archivo | Qué es |
+|---|---|
+| `parametros.json` | Los números de los modelos, congelados con datos hasta 2024. Viene con el proyecto |
+| `hoy.md` | El resumen para leer. Se crea al ejecutarlo |
+| `predicciones.csv` | Todas tus predicciones. Solo crece, nunca se corrige |
+| `medidor.log` | El diario técnico, por si algo falla |
 
-## Qué tienes que hacer
-
-Nada, salvo tener el ordenador encendido y la sesión iniciada en algún momento de la mañana. Si a las 08:30 está apagado, lo hará al encenderlo. Si lo enciendes demasiado tarde, ese día queda apuntado como "no a tiempo" y no cuenta. Es a propósito: rellenar después sería hacer trampas.
+Si se ejecuta demasiado tarde, la predicción de ese día queda como "no a tiempo" y no cuenta. Es a propósito: rellenar después sería hacer trampas.
 
 ## Pararlo
 
 - **Un tiempo:** crea un archivo vacío llamado `PAUSA` en esta carpeta. Bórralo para reanudar.
-- **Para siempre**, en PowerShell:
+- **Para siempre:**
 
 ```powershell
 Unregister-ScheduledTask -TaskName 'Medidor de riesgo (bot-trading)'
 ```
 
-## Cuándo sabremos algo
-
-La primera revisión es a las 60 sesiones y el análisis principal a las 250, alrededor de un año. Las reglas se fijaron antes de empezar: [protocolo_medidor.md](../experimentos/protocolo_medidor.md).
+Las reglas y cuándo se podrán sacar conclusiones: [protocolo_medidor.md](../experimentos/protocolo_medidor.md).

@@ -161,3 +161,52 @@ def walk_forward(R: np.ndarray, anios: np.ndarray, minimo_anios: int = 4):
         sr = np.where(s > 1e-12, R[pasado].mean(0) / np.maximum(s, 1e-12), -np.inf)
         eleccion[anios == a] = int(np.argmax(sr))
     return eleccion >= 0, eleccion
+
+
+# ------------------------------------------------ 6) comparar predictores (ronda 2)
+def diebold_mariano(perdida_ref, perdida_mod, retardos: int | None = None) -> tuple[float, float]:
+    """¿Es menor la pérdida del modelo que la de la referencia? Devuelve (estadístico, p bilateral).
+
+    La varianza se calcula con Newey-West: los errores de días seguidos se parecen entre sí.
+    """
+    d = np.asarray(perdida_ref) - np.asarray(perdida_mod)
+    T, u = len(d), d - d.mean()
+    L = int(4 * (T / 100) ** (2 / 9)) if retardos is None else retardos
+    var = u @ u / T + 2 * sum((1 - k / (L + 1)) * (u[k:] @ u[:-k]) / T for k in range(1, L + 1))
+    if var <= 1e-18:
+        return 0.0, 1.0
+    t = d.mean() / np.sqrt(var / T)
+    return float(t), float(2 * norm.sf(abs(t)))
+
+
+def holm(ps) -> np.ndarray:
+    """Corrección de Holm: p ajustados por el nº de comparaciones hechas."""
+    ps = np.asarray(ps, float)
+    orden = np.argsort(ps)
+    aj = np.maximum.accumulate(ps[orden] * (len(ps) - np.arange(len(ps))))
+    salida = np.empty(len(ps))
+    salida[orden] = np.minimum(aj, 1.0)
+    return salida
+
+
+def kupiec(fallos: int, T: int, p: float) -> float:
+    """p-valor de "el nº de fallos del VaR es el prometido"."""
+    from scipy.special import xlog1py, xlogy
+    from scipy.stats import chi2
+    f = fallos / T
+    lr = 2 * (xlogy(fallos, f) + xlog1py(T - fallos, -f) - xlogy(fallos, p) - xlog1py(T - fallos, -p))
+    return float(chi2.sf(max(lr, 0.0), 1))
+
+
+def christoffersen(fallo) -> float:
+    """p-valor de "un fallo hoy no hace más probable un fallo mañana"."""
+    from scipy.special import xlogy
+    from scipy.stats import chi2
+    x = np.asarray(fallo, int)
+    n = np.zeros((2, 2))
+    np.add.at(n, (x[:-1], x[1:]), 1)
+    p01, p11 = n[0, 1] / max(n[0].sum(), 1), n[1, 1] / max(n[1].sum(), 1)
+    p = n[:, 1].sum() / n.sum()
+    ll = lambda q, si, no: xlogy(si, q) + xlogy(no, 1 - q)
+    lr = 2 * (ll(p01, n[0, 1], n[0, 0]) + ll(p11, n[1, 1], n[1, 0]) - ll(p, n[:, 1].sum(), n[:, 0].sum()))
+    return float(chi2.sf(max(lr, 0.0), 1))

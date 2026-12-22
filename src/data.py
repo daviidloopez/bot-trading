@@ -60,6 +60,37 @@ def _exchange(nombre: str, desde: str) -> pd.DataFrame:
     return df
 
 
+def _horarias(desde: str = "2016-04-16") -> pd.DataFrame:
+    """Velas de 1 hora de BTC/EUR en Bitstamp, SOLO hasta el inicio del test. Por tramos en paralelo."""
+    import ccxt
+    cortes = pd.date_range(desde, INICIO_TEST.tz_localize(None), periods=7)
+
+    def tramo(k):
+        ex = ccxt.bitstamp({"enableRateLimit": True, "requests_trust_env": True})
+        t, fin, filas = int(cortes[k].timestamp() * 1000), int(cortes[k + 1].timestamp() * 1000), []
+        while t < fin:
+            pagina = ex.fetch_ohlcv("BTC/EUR", "1h", since=t, limit=1000)
+            pagina = [v for v in pagina if t <= v[0] < fin]
+            filas += pagina
+            t = pagina[-1][0] + 3_600_000 if pagina else t + 1000 * 3_600_000
+        return filas
+    with ThreadPoolExecutor(6) as grupo:
+        filas = [f for r in grupo.map(tramo, range(6)) for f in r]
+    df = pd.DataFrame(filas, columns=["t", "open", "high", "low", "close", "volume"])
+    df.index = pd.to_datetime(df.pop("t"), unit="ms", utc=True)
+    return df[~df.index.duplicated()].sort_index()
+
+
+def cargar_horarias() -> pd.DataFrame:
+    """Velas horarias de BTC (descarga la primera vez)."""
+    ruta = CRUDOS / "BTC_1H.parquet"
+    if not ruta.exists():
+        from src.certificados import preparar_certificados
+        preparar_certificados()
+    df = _con_cache("BTC_1H", _horarias, False)
+    return df[df.index < INICIO_TEST]
+
+
 def _bce(serie: str) -> pd.DataFrame:
     """Serie estadística del Banco Central Europeo (API pública, sin clave)."""
     import requests

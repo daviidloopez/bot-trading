@@ -1,0 +1,8 @@
+# Entorno aparte para Kronos (.venv-kronos). Antes: pip install torch --index-url https://download.pytorch.org/whl/cpu
+numpy
+pandas
+pyarrow
+einops
+huggingface_hub
+safetensors
+tqdm

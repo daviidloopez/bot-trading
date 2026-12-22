@@ -11,7 +11,7 @@
 | Media de 200 sesiones en bolsa | Mixta: reduce caídas, pero fuera de muestra no bate con claridad al mercado 🔎 | Coincide |
 | Tendencia en Bitcoin | A favor del momentum, con dudas por costes y por resultados fuera de muestra 🔎 | Lo más prometedor, sin llegar a demostrarse |
 | Invertir menos con volatilidad alta | Discutida: el resultado original no se sostiene bien en tiempo real 🔎 | Coincide: funciona en Nasdaq y no se replica |
-| Modelos grandes de velas (Kronos) | Solo aparecen resultados de sus autores 🔎 | Sin probar |
+| Modelos grandes de velas (Kronos) | Solo aparecen resultados de sus autores 🔎 | Peor que una fórmula de cuatro números para la volatilidad de BTC ([informe 5](05_kronos.md)) |
 
 ## Detalles que nos afectan
 

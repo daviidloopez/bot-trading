@@ -1,0 +1,11 @@
+{
+ "varianza_real": 7.79630708694458,
+ "varianza_reconstruida": 7.7501935958862305,
+ "ruido_sobre_real": 0.2758370637893677,
+ "error_medio_precio_pct": 0.19368061423301697,
+ "corr_24h_real_vs_reconstruida": 0.9199978965665567,
+ "corr_kronos_vs_dispersion_del_precio": 0.5246701902263492,
+ "corr_kronos_vs_volatilidad_ventana": 0.1853220898276066,
+ "corr_kronos_vs_ultimas_24h": 0.24278452392985303,
+ "corr_ruido_vs_dispersion": 0.904792936356462
+}

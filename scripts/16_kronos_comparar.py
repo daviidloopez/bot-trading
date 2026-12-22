@@ -30,7 +30,9 @@ def preparar() -> tuple[pd.DataFrame, pd.Series]:
     H = pd.DataFrame({"HAR": pr.HAR().predecir(d, pr.HAR().ajustar(d, n, 1), 1), "EMA 0,94": pr.EMA(0.94).predecir(d, 0.94, 1)}, index=rv.index)
     H["Últimas 24 h"] = rv.shift(1)
     h488 = (r ** 2).rolling(488).mean() * 24
-    H["Media de 488 h"] = h488[h488.index.hour == 23].set_axis(rv.index[-len(h488[h488.index.hour == 23]):] if False else h488.index[h488.index.hour == 23].normalize()).shift(1).reindex(rv.index)
+    h488 = h488[h488.index.hour == 23]                      # valor al terminar cada día...
+    h488.index = h488.index.normalize() + pd.Timedelta(days=1)   # ...que sirve para el siguiente
+    H["Media de 488 h"] = h488.reindex(rv.index)
     k = pd.concat([pd.read_parquet(p) for p in sorted((RAIZ / "data" / "processed").glob("kronos_*_4.parquet"))])
     assert len(k) == 366 * 30 and not k.duplicated(["dia", "futuro"]).any()
     g = k.groupby("dia")

@@ -49,11 +49,17 @@ No significa que "nada funcione". Con un solo activo, el método solo detecta ve
 
 ![Sharpe por décadas de la tendencia en nueve divisas](informes/graficos/declive_divisas.png)
 
+### Ronda 4: ¿ayuda un modelo de IA preentrenado?
+
+**En nuestra prueba, no.** Kronos, con 24,7 millones de parámetros, predice la volatilidad de Bitcoin peor que una fórmula con cuatro. Es una prueba pequeña: la versión reducida, sin reentrenar y en seis meses.
+
+![Volatilidad de Bitcoin: real, HAR y Kronos](informes/graficos/kronos_frente_a_har.png)
+
 ### En marcha: un medidor de riesgo con datos nuevos
 
 Desde el 23-12-2026, un programa apunta cada mañana cuánto espera que se mueva cada activo y después lo compara con lo ocurrido. No opera. Los parámetros están congelados con datos hasta 2024 y las [reglas](experimentos/protocolo_medidor.md) se fijaron antes de empezar. Las instrucciones están en [`seguimiento/`](seguimiento/LEEME.md).
 
-Lectura recomendada: informes [1 (estrategias)](informes/01_primera_ronda.md), [2 (literatura)](informes/02_que_dice_la_literatura.md), [3 (volatilidad)](informes/03_prediccion_volatilidad.md) y [4 (tendencia en muchos mercados)](informes/04_tendencia_muchos_mercados.md).
+Lectura recomendada: informes [1 (estrategias)](informes/01_primera_ronda.md), [2 (literatura)](informes/02_que_dice_la_literatura.md), [3 (volatilidad)](informes/03_prediccion_volatilidad.md), [4 (tendencia en muchos mercados)](informes/04_tendencia_muchos_mercados.md) y [5 (Kronos)](informes/05_kronos.md).
 
 ## Cómo funciona
 

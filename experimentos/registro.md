@@ -94,3 +94,15 @@ Reglas en [protocolo_ronda3.md](protocolo_ronda3.md).
 | 61 | Igual, solo largos (informativo) | Sharpe 0,33; alfa +0,6 % anual (p = 0,25) | No demostrado |
 | 62 | La misma regla en 9 divisas, 1972-2024 | Sharpe 1,02 hasta 1990 y 0,13 después; diferencia p = 0,002 | **Se confirma** el declive |
 | 63 | Control añadido después: seis divisas contando los intereses | 0,96 hasta 1990 y 0,06 después | Los intereses no explican el declive |
+
+## Ronda 4: Kronos (22-12-2026)
+
+Reglas en [protocolo_kronos.md](protocolo_kronos.md). Volatilidad diaria de BTC, julio a diciembre de 2024.
+
+| # | Experimento | Resultado | Conclusión |
+|---|---|---|---|
+| 64 | Kronos-small, 30 futuros, frente al HAR | QLIKE 3,79 frente a 3,02 (p < 0,001) | **Kronos es peor** |
+| 65 | Igual, calibrado | 3,77 frente a 3,02 (p < 0,001) | **Kronos es peor** |
+| 66 | Periodo que pudo ver al entrenarse (febrero-junio de 2024) | También pierde, por 0,67 | No se aprecia que recuerde |
+| 67 | Dirección del día siguiente (informativo) | 47,8 % de aciertos en 184 días | Como una moneda |
+| 68 | Diagnóstico añadido después | Su volatilidad sigue la dispersión del precio (0,53) más que la agitación reciente (0,24) | Hipótesis, sin demostrar |

@@ -56,3 +56,18 @@ Se apunta para comprobar después si se cumple. Según lo publicado: en EURUSD, 
 - Con datos tan ruidosos, mejoras pequeñas pueden no ser significativas, sobre todo en BTC (6 años).
 - Mejorar la predicción del riesgo **no** implica ganar más dinero.
 - El máximo y mínimo del día en el Nasdaq no ven el salto entre el cierre y la apertura siguiente.
+
+---
+
+# Adenda: réplica en otros mercados
+
+> Escrita **después** de ver los resultados de los tres activos y **antes** de calcular nada en los mercados de abajo.
+
+En el Nasdaq cumplen V1 y V2 cuatro modelos: HAR intradía, LightGBM, Combinación y GJR-GARCH. En EURUSD, la EMA ajustada. En BTC, ninguno.
+
+**Réplica:** los cuatro modelos del Nasdaq, sin cambiar nada, en S&P 500, Russell 2000, DAX, FTSE 100, Nikkei 225 y Hang Seng. Datos desde 1985
+(o desde el primer año en que al menos el 99 % de los días tienen máximo distinto del mínimo) hasta 2024; se evalúa a partir del quinto año.
+
+**Un modelo se mantiene si** mejora a la EMA 0,94 con p < 0,05, corregido por Holm contando las 24 comparaciones, en **al menos 4 de los 6** mercados.
+
+**Diagnósticos (informativos):** si LightGBM mejora al HAR intradía; cómo cambia el sesgo del HAR intradía por décadas; y si el resultado de BTC depende de marzo de 2020.

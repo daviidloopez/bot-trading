@@ -16,7 +16,9 @@ Se parte de la hipótesis nula: **el mercado es un paseo aleatorio y ninguna reg
 - Los datos de 2025 en adelante están **bajo llave** y no se han usado.
 - Se cuenta cuántas cosas se han probado, y se anotan también las que salen mal.
 
-## Resultados de la primera ronda
+## Resultados
+
+### Ronda 1: ¿hay estrategias que acierten el momento?
 
 | Pregunta | Respuesta |
 |---|---|
@@ -33,9 +35,15 @@ No significa que "nada funcione". Con un solo activo, el método solo detecta ve
 
 1. **Los datos malos fabrican estrategias ganadoras.** El EURUSD gratuito de Yahoo tiene errores que hacen parecer rentable la reversión a la media. Con datos del Banco Central Europeo, la ventaja desaparece.
 2. **Probar muchas cosas garantiza "descubrir" algo.** En un mercado simulado sin nada que encontrar, 11 estrategias dan una falsa alarma el 24 % de las veces si no se corrige.
-3. **La dirección apenas se puede predecir; el tamaño de los movimientos, sí.**
+3. **La dirección apenas se puede predecir; el tamaño de los movimientos, sí.** De ahí sale la segunda ronda.
 
-Lectura recomendada: [informe de la primera ronda](informes/01_primera_ronda.md) y [qué dice la literatura](informes/02_que_dice_la_literatura.md).
+### Ronda 2: ¿se puede predecir la volatilidad?
+
+**Sí, y se confirma en otros mercados.** Combinar tres filtros mejora a la referencia clásica (RiskMetrics) en el Nasdaq y en las seis bolsas de réplica. Sirve para medir el riesgo, no para ganar dinero.
+
+![Volatilidad predicha el día antes frente al movimiento real del Nasdaq](informes/graficos/envolvente_nasdaq.png)
+
+Lectura recomendada: informes [1 (estrategias)](informes/01_primera_ronda.md), [2 (literatura)](informes/02_que_dice_la_literatura.md) y [3 (volatilidad)](informes/03_prediccion_volatilidad.md).
 
 ## Cómo funciona
 
@@ -65,7 +73,7 @@ python -m src.data
 pytest
 ```
 
-Después, ejecuta los archivos de `scripts/` del 01 al 08. Los datos se descargan de fuentes gratuitas (Yahoo Finance, Banco Central Europeo, FRED, Bitstamp y Binance) y no se incluyen en el repositorio. Esas fuentes pueden corregir datos pasados, así que tus números pueden variar ligeramente.
+Después, ejecuta los archivos de `scripts/` en orden. Los datos se descargan de fuentes gratuitas (Yahoo Finance, Banco Central Europeo, FRED, Bitstamp y Binance) y no se incluyen en el repositorio. Esas fuentes pueden corregir datos pasados, así que tus números pueden variar ligeramente.
 
 ## Uso de inteligencia artificial
 

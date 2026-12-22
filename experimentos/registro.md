@@ -69,3 +69,17 @@ LC = largos y cortos; SL = solo largos. *p corr.* = probabilidad de verlo por su
 | 50 | Mismas estrategias con EURUSD de Yahoo y del BCE | RSI 14 pasa de −0,04 a 0,32 con los datos malos | Se descarta Yahoo para EURUSD |
 | 51 | Bitcoin con Yahoo y con Bitstamp desde 2017 | El Sharpe cambia 0,04 de media y 0,10 como mucho | La fuente no altera las conclusiones |
 | 52 | Cartera de un tercio por activo, 2015-2024 | Momentum: Sharpe 1,44 y caída del 24 %. Comprada: 1,35 y 44 % | Pista a favor de diversificar; pocos años |
+
+## Ronda 2: predecir la volatilidad (22-12-2026)
+
+Reglas en [protocolo_ronda2.md](protocolo_ronda2.md). Mejora = diferencia de QLIKE frente a la EMA 0,94; p corregido por Holm.
+
+| # | Experimento | Resultado | Conclusión |
+|---|---|---|---|
+| 53 | Calibración con 120 mercados simulados | 3 % de falsas alarmas; detecta el 95 % de las mejoras del GJR | Instrumento sensible |
+| 54 | 10 predictores en Nasdaq, 1990-2024 | HAR intradía +0,055, LightGBM +0,049, Combinación +0,046, GJR +0,031 (p < 0,001) | Mejoran a la referencia |
+| 55 | 9 predictores en EURUSD, 2003-2024 | EMA ajustada +0,015 (p = 0,03); el resto no | Mejora pequeña |
+| 56 | 10 predictores en BTC, 2019-2024 | HAR intradía +0,120 (p = 0,24) | No demostrado; pocos años |
+| 57 | Réplica en 6 bolsas | Combinación 6 de 6, HAR intradía 5, GJR 4, LightGBM 4 (hacían falta 4) | **Se mantienen** |
+| 58 | VaR del 1 % en Nasdaq | Campana normal: 1,6-2,2 % de fallos. Distribución real: 1,1-1,3 % en los modelos de filtro | La campana normal subestima el riesgo |
+| 59 | Predicción a 21 días (informativo) | Combinación: +0,048 en Nasdaq, +0,017 en EURUSD, +0,160 en BTC | Misma lectura |

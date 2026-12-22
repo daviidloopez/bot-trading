@@ -106,3 +106,11 @@ Reglas en [protocolo_kronos.md](protocolo_kronos.md). Volatilidad diaria de BTC,
 | 66 | Periodo que pudo ver al entrenarse (febrero-junio de 2024) | También pierde, por 0,67 | No se aprecia que recuerde |
 | 67 | Dirección del día siguiente (informativo) | 47,8 % de aciertos en 184 días | Como una moneda |
 | 68 | Diagnóstico añadido después | Su volatilidad sigue la dispersión del precio (0,53) más que la agitación reciente (0,24) | Hipótesis, sin demostrar |
+
+## Exploraciones sueltas
+
+Miradas rápidas a los datos de desarrollo, sin protocolo previo. Sirven para entender, no para aprobar nada, pero también cuentan como intentos.
+
+| # | Pregunta | Resultado | Conclusión |
+|---|---|---|---|
+| 69 | Nasdaq: ¿qué pasa al día siguiente si el precio está muy por debajo de su media de 200 (el 10 % de días más alejados)? | Se mueve un 2,3 % de media, frente al 1,0 % de un día normal. Sube el 51 % de las veces, frente al 55 % | Avisa de agitación, no de rebote |

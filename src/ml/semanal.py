@@ -58,6 +58,17 @@ def juntar(filas: list[pd.DataFrame]) -> pd.DataFrame:
     return d.sort_values(["semana", "mercado"], ignore_index=True)
 
 
+def ultimos_dias(m: Mercado, velas: pd.DataFrame, dias: int = 60) -> dict[pd.Timestamp, np.ndarray]:
+    """Para cada semana, sus últimos días uno a uno: rentabilidad y recorrido, en movimientos típicos. Lo usa la red con memoria."""
+    v = velas[velas.index.day_of_week < 5] if m.dias_anio == 365 else velas
+    r, rango = np.log(v.close).diff(), np.log(v.high / v.low)
+    vol = r.rolling(20).std().to_numpy()
+    x = np.column_stack([r.to_numpy(), rango.to_numpy()])
+    semana = pd.Series(v.index.tz_localize(None).to_period("W-SUN"), index=v.index)
+    ultimo = np.flatnonzero(~semana.duplicated(keep="last").to_numpy())
+    return {semana.iloc[t].end_time.normalize(): x[t - dias + 1:t + 1] / vol[t] for t in ultimo if t > dias}
+
+
 # ------------------------------------------------------------ los modelos
 def crear(nombre: str, semilla: int = 0, rapido: bool = False):
     """rapido: bosque calculado con LightGBM, unas 10 veces más rápido y muy parecido (correlación 0,93-0,95). Solo para calibrar."""

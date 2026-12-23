@@ -70,3 +70,15 @@ def test_detecta_lo_que_es_facil_y_no_lo_que_no_hay(datos):
     assert ml.predice(datos, y, facil)["p"] < 1e-6 and ml.predice(datos, y, facil)["acierto"] == 1
     azar = pd.DataFrame({"base": 0.5, "Mezcla": rng.uniform(0.4, 0.6, len(datos))}, index=datos.index)
     assert ml.predice(datos, y, azar)["p"] > 0.5
+
+
+def test_los_ultimos_dias_acaban_el_dia_de_decidir():
+    m, v = mercado(1, "A")
+    f, dias = ml.filas_semanales(m, v), ml.ultimos_dias(m, v)
+    fila = f.iloc[80]
+    x = dias[fila.semana]
+    r = np.log(v.close).diff()
+    viernes = v.index[v.index.tz_localize(None) <= fila.semana][-1]
+    assert x.shape == (60, 2) and x[-1, 0] == pytest.approx(r[viernes] / fila.vol)
+    assert x[0, 0] == pytest.approx(r[v.index[v.index.get_loc(viernes) - 59]] / fila.vol)
+    assert x[-5:, 0].sum() / np.sqrt(5) == pytest.approx(fila.ret_semana)         # cuadra con el dato semanal

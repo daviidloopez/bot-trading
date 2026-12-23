@@ -59,3 +59,16 @@ estrategia se puede juzgar con eso. La dirección ya se miró ahí: 47,8 % de ac
 - Mismos datos que la ronda 7: si algo aprueba, será la segunda vez que se mira.
 - Redes pequeñas en un ordenador sin tarjeta gráfica. No dice nada de modelos enormes con otros datos.
 - Los fondos elegidos siguen existiendo hoy.
+
+## Adenda 1 (23-12-2026): resultado de los controles inventados
+
+> Escrita **antes** de entrenar con las respuestas reales. No cambia ni las redes ni los criterios.
+
+| Regla escondida | Densa | Memoria | **Mezcla, H1** | Mezcla, H2 |
+|---|---|---|---|---|
+| Ninguna (monedas al aire) | 0 de 7 | 0 de 7 | **0 de 7** | 0 de 7 |
+| Sencilla, acierta el 54 % | 1 de 7 | 0 de 7 | **6 de 7** | 3 de 7 |
+| Retorcida, acierta el 54 % | 0 de 7 | 0 de 7 | **0 de 7** | 0 de 7 |
+
+- No ven fantasmas. Mezcladas encuentran una regla sencilla; por separado, casi nunca.
+- La regla retorcida y débil se les escapa, como a los modelos clásicos. Con estos datos, una red pequeña no ve más lejos.

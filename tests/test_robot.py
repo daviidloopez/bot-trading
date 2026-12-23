@@ -164,3 +164,45 @@ def test_horarios():
     invierno, verano = pd.Timestamp("2026-12-24", tz="UTC"), pd.Timestamp("2026-07-01", tz="UTC")
     assert robot.instante("NDX", invierno).hour == 14 and robot.instante("NDX", verano).hour == 13
     assert robot.instante("EURUSD", invierno).hour == 13 and robot.instante("EURUSD", verano).hour == 12
+
+
+# ------------------------------------------------------------ fallos de red y apagones
+def test_apagon_entre_los_registros_y_el_estado(mundo, tmp_path):
+    """Se apuntó el día, pero no dio tiempo a guardar por dónde iba: al repetirlo no se duplica nada."""
+    vivir(mundo, tmp_path / "a", 60)
+    vivir(mundo, tmp_path / "b", 59)
+    viejo = (tmp_path / "b" / "estado.json").read_text(encoding="utf-8")
+    for _ in range(2):
+        ahora = (INICIO + timedelta(days=59)).to_pydatetime()
+        robot.paso(dia(mundo, ahora), ahora, tmp_path / "b")
+        repetido, viejo2 = viejo, (tmp_path / "b" / "estado.json").read_text(encoding="utf-8")
+        (tmp_path / "b" / "estado.json").write_text(repetido, encoding="utf-8")
+    (tmp_path / "b" / "estado.json").write_text(viejo2, encoding="utf-8")
+    for f in ("cuenta", "decisiones", "operaciones"):
+        pd.testing.assert_frame_equal(robot.Libro(tmp_path / "a").leer(f), robot.Libro(tmp_path / "b").leer(f))
+
+
+def test_tipo_de_interes_con_la_fuente_caida(tmp_path):
+    ahora = datetime.now(timezone.utc)
+    s = pd.DataFrame({"close": [2.0, 2.1, 2.2]}, index=pd.date_range("2024-01-01", periods=3))
+
+    def caida():
+        raise ConnectionError("sin respuesta")
+    with pytest.raises(ConnectionError):
+        robot.tipo_de_interes("euribor", caida, False, ahora, tmp_path)          # sin copia no se inventa nada
+    bien, aviso = robot.tipo_de_interes("euribor", lambda: s, False, ahora, tmp_path)
+    copia, aviso2 = robot.tipo_de_interes("euribor", caida, False, ahora, tmp_path)
+    assert aviso is None and "hace 0 días" in aviso2
+    pd.testing.assert_series_equal(bien, copia, check_names=False, check_freq=False, check_index_type=False)
+    with pytest.raises(ConnectionError):
+        robot.tipo_de_interes("euribor", caida, False, ahora + timedelta(days=32), tmp_path)
+
+
+def test_si_se_cae_queda_escrito_y_se_ve(tmp_path, monkeypatch):
+    from src import panel
+    vistos = []
+    monkeypatch.setattr(robot, "CARPETA", tmp_path)
+    monkeypatch.setattr(robot, "ejecutar", lambda: 1 / 0)
+    monkeypatch.setattr(panel, "escribir", lambda c, p, a: vistos.append((c, a[0])))
+    assert robot.ejecutar_avisando() == 2
+    assert vistos[0][0] == tmp_path and "no ha podido decidir" in vistos[0][1]

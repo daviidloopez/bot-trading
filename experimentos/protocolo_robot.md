@@ -67,3 +67,11 @@ La diferencia se explicará por partes: hora de ejecución de Bitcoin, días apa
 - **Ensayo con 2023 y 2024**, sin tocar las reglas: coincide con el simulador al céntimo encendido a medianoche. Por las mañanas, la diferencia en 8 semanas es menor del 0,35 % el 95 % de las veces.
   El límite del 1 % se había fijado antes y no cambia.
 - **Primera decisión prevista:** 24-12-2026.
+
+## Adenda 2 (23-12-2026, antes de la primera decisión)
+
+Solo robustez. Las reglas, los precios y los límites no cambian.
+
+- **Tipos de interés.** Si la fuente no responde, se usa la última copia guardada, de 30 días como mucho. Solo sirven para calcular los intereses, y cambian muy despacio.
+- **Apagones.** Si el ordenador se apaga justo mientras guarda, al repetir el día no se apunta nada dos veces.
+- **Avisos.** Si el robot no puede decidir, o lleva dos días o más sin hacerlo, se ve en el panel.

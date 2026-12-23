@@ -26,7 +26,7 @@ from src.strategies.cruce_medias import cruce_medias
 
 CARPETA = data.RAIZ / "seguimiento" / "robot"
 ACTIVOS = {"NDX": "Nasdaq 100", "EURUSD": "EURUSD", "BTCEUR": "Bitcoin en euros"}
-CAPITAL, FRENO, DATO_VIEJO, SALTO = 1000.0, 0.15, 5, 12.0
+CAPITAL, FRENO, DATO_VIEJO, SALTO, TIPO_VIEJO = 1000.0, 0.15, 5, 12.0, 30
 log = logging.getLogger("robot")
 
 
@@ -74,6 +74,8 @@ def ejecucion(nombre: str, orden: dict, dia: pd.Timestamp, vela: pd.Series, d: D
 class Libro:
     """Los tres registros que solo crecen y el estado para seguir mañana donde se dejó."""
 
+    CLAVES = {"decisiones": ["mercado", "datos_hasta"], "operaciones": ["mercado", "ejecutada_utc"], "cuenta": ["fecha"]}
+
     def __init__(self, carpeta: Path = CARPETA):
         self.carpeta = Path(carpeta)
         self.carpeta.mkdir(parents=True, exist_ok=True)
@@ -86,8 +88,15 @@ class Libro:
         return pd.read_csv(ruta) if ruta.exists() else pd.DataFrame()
 
     def guardar(self):
-        """Primero los registros y al final el estado, con un cambio de nombre: un apagón a medias no lo corrompe."""
+        """Primero los registros y al final el estado, con un cambio de nombre: un apagón a medias no lo corrompe.
+
+        Si el apagón llega justo entre los dos, al repetir el día no se apunta dos veces lo que ya estaba.
+        """
         for cual, filas in self.filas.items():
+            if filas and len(previas := self.leer(cual)):
+                claves = self.CLAVES[cual]
+                ya = set(previas[claves].astype(str).itertuples(index=False, name=None))
+                filas = [f for f in filas if tuple(str(f[c]) for c in claves) not in ya]
             if filas:
                 ruta = self.carpeta / f"{cual}.csv"
                 pd.DataFrame(filas).to_csv(ruta, mode="a", index=False, header=not ruta.exists(), lineterminator="\n")
@@ -238,11 +247,28 @@ def paso(d: Dia, ahora: datetime, carpeta: Path = CARPETA) -> tuple[Libro, Moned
 
 
 # ------------------------------------------------------------ datos de verdad
-def traer(ahora: datetime) -> tuple[Dia, list[str]]:
+def tipo_de_interes(nombre: str, pedir, laborables: bool, ahora: datetime, carpeta: Path) -> tuple[pd.Series, str | None]:
+    """Un tipo de interés, o el último que se guardó si la fuente no responde. Cambian poco: con uno de hace días basta."""
+    copia = Path(carpeta) / f"tipo_{nombre}.csv"
+    try:
+        s = data.limpiar(pedir(), laborables)[0].close
+        copia.parent.mkdir(parents=True, exist_ok=True)
+        s.iloc[-900:].to_csv(copia, lineterminator="\n")
+        return s, None
+    except Exception as e:                               # noqa: BLE001
+        if not copia.exists() or (dias := max(0, (ahora - datetime.fromtimestamp(copia.stat().st_mtime, timezone.utc)).days)) > TIPO_VIEJO:
+            raise
+        log.warning("%s: se usa la copia de hace %d días (%s)", nombre, dias, str(e)[:120])
+        return pd.read_csv(copia, index_col=0, parse_dates=True).close, f"El tipo de interés ({nombre}) no se ha podido descargar: se usa el de hace {dias} {'día' if dias == 1 else 'días'}"
+
+
+def traer(ahora: datetime, carpeta: Path = CARPETA) -> tuple[Dia, list[str]]:
     from src.medidor import _insistir, velas_al_dia
     avisos, velas = [], {}
-    letras = data.limpiar(_insistir(lambda: data._yahoo("^IRX")), True)[0].close
-    euribor = data.limpiar(_insistir(lambda: data._fred("IR3TIB01EZM156N")), False)[0].close
+    letras, a1 = tipo_de_interes("letras", lambda: _insistir(lambda: data._yahoo("^IRX")), True, ahora, carpeta)
+    euribor, a2 = tipo_de_interes("euribor", lambda: _insistir(lambda: data._fred("IR3TIB01EZM156N")), False, ahora, carpeta)
+    for a in filter(None, (a1, a2)):                     # no impide decidir: solo se apunta
+        log.info(a)
     for n in ACTIVOS:
         try:                                             # si falla un mercado, los demás siguen
             v = velas_al_dia(n)
@@ -322,7 +348,7 @@ def ejecutar() -> int:
         return 0                                         # hoy ya ha pasado y no le faltaba nada
     from src.certificados import preparar_certificados
     preparar_certificados()
-    d, faltan = traer(datetime.now(timezone.utc))
+    d, faltan = traer(datetime.now(timezone.utc), carpeta)
     if "--comparar" in sys.argv:
         print(comparar(d, carpeta).round(3).to_string())
         return 0
@@ -342,7 +368,22 @@ def ejecutar() -> int:
     return 1 if faltan or avisos else 0
 
 
+def ejecutar_avisando() -> int:
+    """Si algo inesperado lo tumba, queda escrito en robot.log y se ve en el panel. Una hora después lo vuelve a intentar."""
+    try:
+        return ejecutar()
+    except Exception as e:                               # noqa: BLE001
+        carpeta = CARPETA / "ensayo" if "--ensayo" in sys.argv else CARPETA
+        log.exception("El robot se ha parado")
+        try:
+            from src import panel
+            panel.escribir(carpeta, None, [f"Hoy todavía no ha podido decidir ({str(e)[:120]}). Lo intenta cada hora hasta las 14:45."])
+        except Exception:                                # noqa: BLE001
+            log.exception("Tampoco se ha podido avisar en el panel")
+        return 2
+
+
 if __name__ == "__main__":
     if sys.stdout is not None:                           # con pythonw no hay consola
         sys.stdout.reconfigure(encoding="utf-8")
-    sys.exit(ejecutar())
+    sys.exit(ejecutar_avisando())

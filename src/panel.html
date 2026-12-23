@@ -332,7 +332,9 @@ function todo() {
   document.querySelectorAll("[data-modo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.modo === est.modo));
   document.querySelectorAll(".canal").forEach(b => b.setAttribute("aria-pressed", b.dataset.canal === est.canal));
   const rep = est.modo === "repeticion"; $("mandos").hidden = !rep; $("jornada").hidden = rep; $("marcha").textContent = est.marcha ? "Parar" : est.k >= (D.repeticion?.dias.length ?? 1) - 1 ? "Otra vez" : "Reproducir"; $("dia").value = Math.floor(est.k);
-  const a = D.directo.avisos; $("avisos").hidden = rep || !a.length; $("avisos").innerHTML = a.map(x => `<p>${x}</p>`).join("");
+  const a = [...D.directo.avisos], u = D.directo.decisiones.at(-1), parado = u ? Math.floor((Date.now() - Date.parse(u.decidida_utc + "Z")) / 864e5) : 0;
+  if (parado >= 2) a.unshift(`El robot lleva ${parado} días sin decidir. Se pone al día solo al encender el ordenador por la mañana.`);
+  $("avisos").hidden = rep || !a.length; $("avisos").innerHTML = a.map(x => `<p>${x}</p>`).join("");
   $("nota").textContent = rep ? D.repeticion.nota : `Actualizado el ${D.directo.actualizado}. Lo que compra hoy se apunta mañana. No es una recomendación de inversión.`;
   textos(); medidor(); pintar();
 }

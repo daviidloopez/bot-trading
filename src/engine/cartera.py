@@ -26,14 +26,15 @@ class JefeDeCartera:
     En ese caso se recorta sin esperar a la banda (con un 1 % de margen, para no pagar comisión por céntimos).
 
     tope: máximo del capital en un solo mercado. Lo que sobra se guarda; no pasa a los demás.
+    por_riesgo: False reparte a partes iguales. Solo sirve para comparar.
     """
 
     MARGEN = 0.01
 
-    def __init__(self, banda: float = 0.2, tope: float = 0.4, medidor=medidor_simple):
+    def __init__(self, banda: float = 0.2, tope: float = 0.4, medidor=medidor_simple, por_riesgo: bool = True):
         if banda < 0 or not 0 < tope <= 1:
             raise ValueError("Límites de riesgo sin sentido")
-        self.banda, self.tope, self.medidor = banda, tope, medidor
+        self.banda, self.tope, self.medidor, self.por_riesgo = banda, tope, medidor, por_riesgo
         self.empezar({})
 
     def empezar(self, dias_anio: dict[str, int]):
@@ -41,7 +42,8 @@ class JefeDeCartera:
 
     def ver(self, nombre: str, historia: pd.Series):
         """Un mercado ha cerrado: se actualiza cuánto se mueve, en la misma escala anual para todos."""
-        self._mueve[nombre] = self.medidor(historia) * np.sqrt(self.dias_anio[nombre])
+        mueve = self.medidor(historia) * np.sqrt(self.dias_anio[nombre])
+        self._mueve[nombre] = mueve if self.por_riesgo or not np.isfinite(mueve) else 1.0
 
     def partes(self) -> dict[str, float]:
         """Parte del dinero reservada a cada mercado, sin pasar del tope. Un mercado sin historia suficiente no cuenta todavía."""
@@ -109,16 +111,18 @@ def interes_euros(fechas: pd.DatetimeIndex, incluir_test: bool = False) -> pd.Se
 
 
 def simular_cartera(mercados: dict[str, tuple[Mercado, object, pd.DataFrame]], jefe: JefeDeCartera | None = None,
-                    caja: pd.Series | None = None, capital: float = 1000.0, desde=None) -> Resultado:
+                    caja: pd.Series | None = None, capital: float = 1000.0, desde=None, entrada: dict | None = None) -> Resultado:
     """Simula día a día. Se decide al cierre y cada orden se ejecuta en la siguiente apertura de SU mercado.
 
     mercados: nombre -> (mercado, analista, velas). Si solo hay un precio por día (EURUSD del BCE), se ejecuta a ese precio al día siguiente.
     caja:     interés de cada fecha para el dinero guardado. Por defecto, el euríbor.
+    entrada:  nombre -> primer día en que ese mercado cuenta. Hasta entonces no tiene parte reservada.
     """
     jefe = jefe or JefeDeCartera()
     jefe.empezar({n: m.dias_anio for n, (m, *_) in mercados.items()})
     fechas = pd.DatetimeIndex(sorted(set().union(*(m.cierre.index for m, *_ in mercados.values()))))
     desde = _fecha(desde, fechas)
+    entrada = {n: _fecha(f, fechas) for n, f in (entrada or {}).items()}
     caja = (interes_euros(fechas) if caja is None else caja.reindex(fechas).fillna(0.0)).to_numpy(float)
     piezas = {}
     for n, (m, analista, velas) in mercados.items():
@@ -152,7 +156,8 @@ def simular_cartera(mercados: dict[str, tuple[Mercado, object, pd.DataFrame]], j
                 monedero.ejecutar(n, fraccion, motivo, fecha)
         for n, v in velas.items():                                                           # 3. los cierres
             monedero.precios[n] = v.cierre
-            jefe.ver(n, piezas[n][2].historia)
+            if n not in entrada or fecha >= entrada[n]:
+                jefe.ver(n, piezas[n][2].historia)
         if t >= primero:
             total = monedero.capital
             if total <= 0:
@@ -162,6 +167,8 @@ def simular_cartera(mercados: dict[str, tuple[Mercado, object, pd.DataFrame]], j
         if t >= primero - 1:                                                                 # 4. las decisiones para mañana
             ocupado = sum(abs(monedero.fraccion(n)) for n in piezas)
             for n in velas:
+                if n in entrada and fecha < entrada[n]:
+                    continue
                 orden = jefe.decidir(n, piezas[n][1].opinar(piezas[n][2].historia), monedero.fraccion(n), ocupado)
                 if orden is None:
                     pendientes.pop(n, None)

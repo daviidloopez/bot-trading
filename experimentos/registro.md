@@ -133,6 +133,17 @@ Reglas en [protocolo_ronda5.md](protocolo_ronda5.md). Cruce 50/200, solo largos,
 
 **Consecuencia:** el robot no lleva límite de pérdidas por defecto, como fijaba el protocolo.
 
+## Ronda 6: la cartera completa (23-12-2026)
+
+Reglas en [protocolo_ronda6.md](protocolo_ronda6.md). Nasdaq, EURUSD y BTC (desde 2015), 2001-2024.
+
+| # | Experimento | Resultado | Conclusión |
+|---|---|---|---|
+| 83 | **H1.** Cartera con cruce 50/200 frente a comprar y mantener, con el mismo reparto | +0,05 de Sharpe (−0,39 a +0,50); p corregida = 0,83 | **No aprueba** |
+| 84 | **H2.** Repartir por riesgo frente a poner el mismo dinero | −0,23 (−0,47 a +0,02); p corregida = 0,96 | **No aprueba.** El reparto igual gana por Bitcoin |
+| 85 | Señales deslizadas en el tiempo (1.100 desplazamientos) | Igual o mejor Sharpe en el 13 %; igual o menor caída en el 7 % | Informativo: pista sobre las caídas, sin demostrar |
+| 86 | Cinco variantes de la cartera (sensibilidad) | Sharpe entre 0,54 y 0,78; la base, 0,74 | Informativo: no cambian la conclusión |
+
 ## Comprobación del simulador por eventos (23-12-2026)
 
 No es una búsqueda de estrategias: se comparan los dos simuladores con las 43 pruebas ya registradas. Datos: [validacion_motor.csv](../informes/validacion_motor.csv).

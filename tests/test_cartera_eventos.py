@@ -93,6 +93,26 @@ def test_ningun_mercado_pasa_del_tope():
         JefeDeCartera(tope=0)
 
 
+def test_a_partes_iguales_no_mira_el_riesgo():
+    jefe = JefeDeCartera(por_riesgo=False, medidor=lambda h: h)
+    jefe.empezar({"NDX": 252, "BTC": 365, "NUEVO": 252})
+    jefe.ver("NDX", 1.0), jefe.ver("BTC", 4.0), jefe.ver("NUEVO", np.inf)        # el nuevo aún no tiene historia
+    assert jefe.partes() == {"NDX": 0.4, "BTC": 0.4, "NUEVO": 0.0}
+    jefe.ver("NUEVO", 9.0)
+    assert jefe.partes() == pytest.approx(dict.fromkeys(("NDX", "BTC", "NUEVO"), 1 / 3))
+
+
+def test_un_mercado_no_cuenta_hasta_su_entrada():
+    datos = {n: mercado_y_velas(s) for n, s in (("A", 1), ("B", 2))}
+    fechas = datos["A"][0].cierre.index
+    siempre = AnalistaDeTabla(pd.Series(1.0, index=fechas))
+    r = simular_cartera({n: (m, siempre, v) for n, (m, v) in datos.items()}, JefeDeCartera(tope=1), pd.Series(0.0, index=fechas),
+                        entrada={"B": fechas[300]})
+    antes, despues = r.diario.iloc[30:300], r.diario.iloc[302:]
+    assert (antes.B == 0).all() and antes.A.min() > 0.95                         # todo para A mientras está sola
+    assert (despues.B > 0.1).all() and (despues.A < 0.9).all()
+
+
 def test_si_un_corto_sale_mal_se_recorta():
     jefe = JefeDeCartera(tope=1, medidor=lambda h: h)
     jefe.empezar({"A": 252, "B": 252})

@@ -1,0 +1,197 @@
+{
+ "semanas": 1253,
+ "hipotesis": {
+  "H1": {
+   "dif": 0.05484481797988783,
+   "dif_bajo": -0.3876601789941814,
+   "dif_alto": 0.4966315806914132,
+   "p": 0.41325,
+   "dif_costes_dobles": 0.04583898381719376,
+   "p_holm": 0.8265,
+   "aprueba": false
+  },
+  "H2": {
+   "dif": -0.22923520831589372,
+   "dif_bajo": -0.4658249576507421,
+   "dif_alto": 0.024261690102638157,
+   "p": 0.96,
+   "dif_costes_dobles": -0.24620714698952095,
+   "p_holm": 0.96,
+   "aprueba": false
+  }
+ },
+ "carteras": {
+  "P. Cartera completa": {
+   "sharpe": 0.7367335863385017,
+   "ganancia_anual": 0.06098820205871669,
+   "vol": 0.06298306899199545,
+   "caida": -0.11738327131371207,
+   "caida_igual_riesgo": -0.20483785638928786,
+   "guardado": 0.36724146497302956,
+   "coste_anual": 0.003021827205942982,
+   "operaciones_anio": 14.400638467677574
+  },
+  "R. Comprar y mantener": {
+   "sharpe": 0.6818887683586139,
+   "ganancia_anual": 0.06905474461402128,
+   "vol": 0.08109990710978074,
+   "caida": -0.22888061513960367,
+   "caida_igual_riesgo": -0.2619546145939218,
+   "guardado": 0.2903088884486852,
+   "coste_anual": 0.0029763974841821358,
+   "operaciones_anio": 16.4341580207502
+  },
+  "Q. Mismo dinero": {
+   "sharpe": 0.9659687946543954,
+   "ganancia_anual": 0.15451416596478307,
+   "vol": 0.1443991471007852,
+   "caida": -0.28241299990736246,
+   "caida_igual_riesgo": -0.15038277278570544,
+   "guardado": 0.26060087905504964,
+   "coste_anual": 0.0033179896373542596,
+   "operaciones_anio": 7.677573822825219
+  },
+  "P. Cartera completa, costes dobles": {
+   "sharpe": 0.6876461462522672,
+   "ganancia_anual": 0.05771051278672101,
+   "vol": 0.06298288155715052,
+   "caida": -0.11827388544233686,
+   "caida_igual_riesgo": -0.2155277675669509,
+   "guardado": 0.36658106528712847,
+   "coste_anual": 0.006047868770640322,
+   "operaciones_anio": 14.359138068635275
+  },
+  "R. Comprar y mantener, costes dobles": {
+   "sharpe": 0.6418071624350734,
+   "ganancia_anual": 0.06585275719820483,
+   "vol": 0.0815445859191155,
+   "caida": -0.234216864617237,
+   "caida_igual_riesgo": -0.26850243865359513,
+   "guardado": 0.2822192109743543,
+   "coste_anual": 0.006031796253890422,
+   "operaciones_anio": 16.4341580207502
+  },
+  "Q. Mismo dinero, costes dobles": {
+   "sharpe": 0.9338532932417881,
+   "ganancia_anual": 0.14951237351628022,
+   "vol": 0.1448421565761592,
+   "caida": -0.29354163184777027,
+   "caida_igual_riesgo": -0.15596776984080085,
+   "guardado": 0.2592264164762946,
+   "coste_anual": 0.006611678118965434,
+   "operaciones_anio": 7.345570630486831
+  },
+  "P, sin máximo": {
+   "sharpe": 0.5410379751289406,
+   "ganancia_anual": 0.05665034645598577,
+   "vol": 0.08060009431303865,
+   "caida": -0.1738982373694412,
+   "caida_igual_riesgo": -0.2621297084865326,
+   "guardado": 0.09545575561711159,
+   "coste_anual": 0.0044047706419607065,
+   "operaciones_anio": 28.552274541101355
+  },
+  "P, banda 0 %": {
+   "sharpe": 0.7068210084337919,
+   "ganancia_anual": 0.059356685302393686,
+   "vol": 0.06352226226859976,
+   "caida": -0.12634515294486026,
+   "caida_igual_riesgo": -0.21686764166737682,
+   "guardado": 0.3549006675387077,
+   "coste_anual": 0.004069553949511378,
+   "operaciones_anio": 504.72785315243414
+  },
+  "P, banda 50 %": {
+   "sharpe": 0.768819058691102,
+   "ganancia_anual": 0.06477766228886095,
+   "vol": 0.0653066210759562,
+   "caida": -0.13217139017549517,
+   "caida_igual_riesgo": -0.19319204515270305,
+   "guardado": 0.3624988178395459,
+   "coste_anual": 0.002717745288469148,
+   "operaciones_anio": 5.4780526735834
+  },
+  "P, Bitcoin también en corto": {
+   "sharpe": 0.5993762653117742,
+   "ganancia_anual": 0.05399721968773652,
+   "vol": 0.06668006058548023,
+   "caida": -0.16296991547126882,
+   "caida_igual_riesgo": -0.22665388899106143,
+   "guardado": 0.35116033337583596,
+   "coste_anual": 0.00418323015283523,
+   "operaciones_anio": 17.886671987230645
+  },
+  "P, media de 200": {
+   "sharpe": 0.7758986297483385,
+   "ganancia_anual": 0.06496693083714389,
+   "vol": 0.06455099314425723,
+   "caida": -0.1193229471885503,
+   "caida_igual_riesgo": -0.21148907063777178,
+   "guardado": 0.3580920405020342,
+   "coste_anual": 0.004515385264347342,
+   "operaciones_anio": 26.892258579409418
+  }
+ },
+ "desde_2015": {
+  "P. Cartera completa": {
+   "sharpe": 1.2194822851651979,
+   "caida_igual_riesgo": -0.1396494153389073
+  },
+  "R. Comprar y mantener": {
+   "sharpe": 1.1322136719682436,
+   "caida_igual_riesgo": -0.23874092174906958
+  },
+  "Q. Mismo dinero": {
+   "sharpe": 1.459025739684828,
+   "caida_igual_riesgo": -0.10348939580517613
+  },
+  "P. Cartera completa, costes dobles": {
+   "sharpe": 1.1566472439654096,
+   "caida_igual_riesgo": -0.14094556739632813
+  },
+  "R. Comprar y mantener, costes dobles": {
+   "sharpe": 1.0797179035453142,
+   "caida_igual_riesgo": -0.24363129249686633
+  },
+  "Q. Mismo dinero, costes dobles": {
+   "sharpe": 1.4191075567829923,
+   "caida_igual_riesgo": -0.10732179946460352
+  },
+  "P, sin máximo": {
+   "sharpe": 1.1041290196269076,
+   "caida_igual_riesgo": -0.12461207728850654
+  },
+  "P, banda 0 %": {
+   "sharpe": 1.1737856426020603,
+   "caida_igual_riesgo": -0.13633836361283036
+  },
+  "P, banda 50 %": {
+   "sharpe": 1.269285610264063,
+   "caida_igual_riesgo": -0.13526728504192886
+  },
+  "P, Bitcoin también en corto": {
+   "sharpe": 0.8609003740883953,
+   "caida_igual_riesgo": -0.15407825408399833
+  },
+  "P, media de 200": {
+   "sharpe": 1.4501821242696593,
+   "caida_igual_riesgo": -0.12427434952191252
+  },
+  "P frente a R": {
+   "dif": 0.08726861319695423,
+   "dif_bajo": -0.5883767390254621,
+   "dif_alto": 0.7703533895192579,
+   "p": 0.42625
+  }
+ },
+ "momento": {
+  "desplazamientos": 1100,
+  "sharpe_real": 0.7418154062620187,
+  "sharpe_tipico": 0.5149798754049638,
+  "p_sharpe": 0.13090909090909092,
+  "caida_real": -0.14952126362557072,
+  "caida_tipica": -0.2259782504857109,
+  "p_caida": 0.07454545454545454
+ },
+ "parecido_cuenta_semanal": 0.9854553028955251
+}

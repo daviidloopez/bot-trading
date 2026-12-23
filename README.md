@@ -87,6 +87,7 @@ Los dos simuladores [dan lo mismo](experimentos/registro.md) en las 43 estrategi
 | ¿Ayuda un límite de pérdidas con un segundo análisis antes de volver? | **No demostrado** en 29 mercados. Volver a comprar al día siguiente empeora el resultado | [6](informes/06_segundo_analisis.md) |
 | ¿La cartera completa gana a comprar y no tocar nada? | **No demostrado.** Cae la mitad (12 % frente a 23 %), pero gana algo menos y la diferencia puede ser suerte | [7](informes/07_cartera_completa.md) |
 | ¿Puede un ordenador aprender hacia dónde irá el mercado? | **No demostrado.** Acierta el 50,7 % de las semanas. En cambio, sí sabe si serán más movidas de lo normal | [8](informes/08_machine_learning.md) |
+| ¿Y una red neuronal? | **Tampoco.** Acierta el 50,1 %, y en la agitación no mejora a los modelos sencillos | [9](informes/09_redes_neuronales.md) |
 
 La base teórica está en [qué dice la literatura](informes/02_que_dice_la_literatura.md).
 
@@ -128,7 +129,7 @@ datos  →  señal  →  posición (un día de retraso)  →  costes  →  métr
 | `informes/` | Resultados, tablas y gráficos |
 | `seguimiento/` | [Medidor diario de riesgo](seguimiento/LEEME.md): cómo ponerlo en marcha |
 
-Para repetir los experimentos, ejecuta los archivos de `scripts/` en orden. La ronda de tendencia necesita antes `python -m src.universo`, y la de Kronos, un entorno aparte ([instrucciones](informes/05_kronos.md)). Las fuentes de datos pueden corregir el pasado, así que tus cifras pueden variar un poco.
+Para repetir los experimentos, ejecuta los archivos de `scripts/` en orden. La ronda de tendencia necesita antes `python -m src.universo`, y las de Kronos y las redes neuronales, un entorno aparte (instrucciones en los informes [5](informes/05_kronos.md) y [9](informes/09_redes_neuronales.md)). Las fuentes de datos pueden corregir el pasado, así que tus cifras pueden variar un poco.
 
 ## Limitaciones
 

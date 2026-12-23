@@ -157,6 +157,18 @@ Reglas en [protocolo_ronda7.md](protocolo_ronda7.md). 29 mercados, una fila por 
 | 92 | Control: ¿será una semana más movida de lo normal? | Acierta el 54,6 %, p < 0,001 | La máquina funciona |
 | 93 | Demostración: examen con semanas al azar frente a años en orden (pregunta a tres meses) | 67 % frente a 51 %; decir siempre "sube", 57 % | El reparto al azar engaña |
 
+## Ronda 8: redes neuronales (23-12-2026)
+
+Reglas en [protocolo_ronda8.md](protocolo_ronda8.md). Mismos datos y examen que la ronda 7. Mezcla de una red densa y una con memoria (LSTM).
+
+| # | Experimento | Resultado | Conclusión |
+|---|---|---|---|
+| 94 | **H1.** ¿Predicen la dirección? | p = 0,07; corregida, 0,22. Aciertan el 50,1 % | **No aprueba** |
+| 95 | **H2.** ¿Ganan algo tras costes? | Sharpe −0,17 (−0,70 a +0,31) | **No aprueba** |
+| 96 | **H3.** ¿Mejoran a los modelos de la ronda 7 en la agitación? | Tienen más error (p = 0,98) | **No aprueba** |
+| 97 | Cada red por separado | Dirección: 50,2 % y 49,4 %. Agitación: 55,5 % y 53,4 % | Informativo |
+| 98 | Añadidas después: modelos sencillos reentrenados cada dos años, y media de sencillos y redes | Las redes no mejoran a los primeros (p = 0,86) ni la media a los sencillos (p = 0,81) | No cambian la conclusión |
+
 ## Comprobación del simulador por eventos (23-12-2026)
 
 No es una búsqueda de estrategias: se comparan los dos simuladores con las 43 pruebas ya registradas. Datos: [validacion_motor.csv](../informes/validacion_motor.csv).

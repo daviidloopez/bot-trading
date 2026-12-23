@@ -24,12 +24,16 @@ class JefeDeCartera:
 
     Excepción: si un corto sale mal, la posición crece mientras el capital baja, y la suma puede pasar del dinero que hay.
     En ese caso se recorta sin esperar a la banda (con un 1 % de margen, para no pagar comisión por céntimos).
+
+    tope: máximo del capital en un solo mercado. Lo que sobra se guarda; no pasa a los demás.
     """
 
     MARGEN = 0.01
 
-    def __init__(self, banda: float = 0.2, medidor=medidor_simple):
-        self.banda, self.medidor = banda, medidor
+    def __init__(self, banda: float = 0.2, tope: float = 0.4, medidor=medidor_simple):
+        if banda < 0 or not 0 < tope <= 1:
+            raise ValueError("Límites de riesgo sin sentido")
+        self.banda, self.tope, self.medidor = banda, tope, medidor
         self.empezar({})
 
     def empezar(self, dias_anio: dict[str, int]):
@@ -40,10 +44,10 @@ class JefeDeCartera:
         self._mueve[nombre] = self.medidor(historia) * np.sqrt(self.dias_anio[nombre])
 
     def partes(self) -> dict[str, float]:
-        """Parte del dinero reservada a cada mercado. Suman 1. Un mercado sin historia suficiente no cuenta todavía."""
+        """Parte del dinero reservada a cada mercado, sin pasar del tope. Un mercado sin historia suficiente no cuenta todavía."""
         inversa = {n: 1 / x for n, x in self._mueve.items()}
         total = sum(inversa.values())
-        return {n: x / total if total else 0.0 for n, x in inversa.items()}
+        return {n: min(self.tope, x / total) if total else 0.0 for n, x in inversa.items()}
 
     def decidir(self, nombre: str, opinion: float, actual: float, ocupado: float = 0.0) -> tuple[float, str] | None:
         """(parte del capital que se quiere tener, motivo), o None si no hay que tocar nada.

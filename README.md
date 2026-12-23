@@ -72,7 +72,7 @@ r = simular(m, solo_largos, jefe, cargar_velas(m), desde="2001-01-02")
 print(r.operaciones.tail())
 ```
 
-La estrategia solo recibe el pasado, así que no puede mirar el futuro ni por error. Con [`simular_cartera`](src/engine/cartera.py) se combinan varios mercados en una sola cuenta: cada uno recibe menos dinero cuanto más se mueve, y si no hay señal, su parte se queda guardada ([ejemplo](scripts/23_cartera_tres_mercados.py)).
+La estrategia solo recibe el pasado, así que no puede mirar el futuro ni por error. Con [`simular_cartera`](src/engine/cartera.py) se combinan varios mercados en una sola cuenta: cada uno recibe menos dinero cuanto más se mueve, con un máximo del 40 %, y si no hay señal, su parte se queda guardada ([ejemplo](scripts/23_cartera_tres_mercados.py)).
 
 Los dos simuladores [dan lo mismo](experimentos/registro.md) en las 43 estrategias cuando no hay comisiones.
 

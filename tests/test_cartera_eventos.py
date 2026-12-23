@@ -32,7 +32,7 @@ def test_con_un_solo_mercado_es_el_simulador_de_siempre():
     m.caja.iloc[0] = 0.0
     m.exceso, m.prestamo, m.recargo = m.exceso - 3e-4, 0.05, 0.01                # financiar la posición también cuesta
     a, desde = AnalistaDeTabla(cruce_medias(m.cierre, 5, 20)), m.cierre.index[60]
-    jefe = JefeDeCartera()
+    jefe = JefeDeCartera(tope=1)
     jefe.MARGEN = np.inf                                                         # el de un solo mercado no recorta los cortos
     uno, varios = simular(m, a, JefeDeRiesgos(), v, desde=desde), simular_cartera({"X": (m, a, v)}, jefe, m.caja, desde=desde)
     np.testing.assert_allclose(varios.diario.capital, uno.diario.capital, rtol=1e-10)
@@ -45,7 +45,7 @@ def test_igual_que_la_cuenta_directa_con_tres_mercados(monkeypatch):
     monkeypatch.setattr("src.engine.motor.APERTURAS_COPIADAS", 1.1)
     datos = {n: mercado_y_velas(s, salto=0.0) for n, s in (("A", 1), ("B", 2), ("C", 3))}
     pos = {n: opiniones(m, k) for k, (n, (m, _)) in enumerate(datos.items())}
-    r = simular_cartera({n: (m, AnalistaDeTabla(pos[n]), v) for n, (m, v) in datos.items()}, JefeDeCartera(banda=0),
+    r = simular_cartera({n: (m, AnalistaDeTabla(pos[n]), v) for n, (m, v) in datos.items()}, JefeDeCartera(banda=0, tope=1),
                         caja=pd.Series(0.0, index=datos["A"][0].cierre.index), desde=datos["A"][0].cierre.index[30])
     from src.engine.piezas import medidor_simple
     inversa = pd.DataFrame({n: [1 / medidor_simple(m.cierre.iloc[:t + 1]) for t in range(600)] for n, (m, _) in datos.items()}, index=pos["A"].index)
@@ -57,7 +57,7 @@ def test_igual_que_la_cuenta_directa_con_tres_mercados(monkeypatch):
 # ------------------------------------------------------------ las reglas del dinero
 def test_sin_senal_el_dinero_se_guarda():
     """Si un analista dice fuera, los demás reciben lo mismo que antes."""
-    jefe = JefeDeCartera(medidor=lambda h: h)
+    jefe = JefeDeCartera(tope=1, medidor=lambda h: h)
     jefe.empezar({"NDX": 252, "BTC": 252, "EUR": 252})
     for n, mueve in (("NDX", 2.0), ("BTC", 4.0), ("EUR", 0.5)):
         jefe.ver(n, mueve)
@@ -71,13 +71,30 @@ def test_sin_senal_el_dinero_se_guarda():
 def test_nunca_se_gasta_mas_de_lo_que_hay():
     datos = {n: mercado_y_velas(s, coste=0.005) for n, s in (("A", 1), ("B", 2), ("C", 3))}
     r = simular_cartera({n: (m, AnalistaDeTabla(opiniones(m, k, (0, 1, 1))), v) for k, (n, (m, v)) in enumerate(datos.items())},
-                        JefeDeCartera(banda=0.5), caja=pd.Series(0.0, index=datos["A"][0].cierre.index))
+                        JefeDeCartera(banda=0.5, tope=1), caja=pd.Series(0.0, index=datos["A"][0].cierre.index))
     assert r.diario.guardado.min() >= -1e-9 and r.diario.pos.max() > 0.95
     assert r.diario.capital.iloc[-1] == pytest.approx(1000 * (1 + r.diario.total).prod())
 
 
+def test_ningun_mercado_pasa_del_tope():
+    """Con el mercado tranquilo en el 40 %, lo que le sobra se guarda: los demás no reciben más."""
+    partes = {}
+    for tope in (1, 0.4):
+        jefe = JefeDeCartera(tope=tope, medidor=lambda h: h)
+        jefe.empezar({"NDX": 252, "BTC": 252, "EUR": 252})
+        for n, mueve in (("NDX", 2.0), ("BTC", 4.0), ("EUR", 0.5)):
+            jefe.ver(n, mueve)
+        partes[tope] = jefe.partes()
+    assert partes[1]["EUR"] > 0.7 and partes[0.4]["EUR"] == 0.4
+    assert all(partes[0.4][n] == partes[1][n] for n in ("NDX", "BTC")) and sum(partes[0.4].values()) < 1
+    jefe.decidir("EUR", -1.0, 0.0)
+    assert jefe.decidir("EUR", 1.0, -0.4) == (0.4, "señal")
+    with pytest.raises(ValueError):
+        JefeDeCartera(tope=0)
+
+
 def test_si_un_corto_sale_mal_se_recorta():
-    jefe = JefeDeCartera(medidor=lambda h: h)
+    jefe = JefeDeCartera(tope=1, medidor=lambda h: h)
     jefe.empezar({"A": 252, "B": 252})
     jefe.ver("A", 1.0), jefe.ver("B", 1.0)
     assert jefe.decidir("A", -1.0, 0.0) == (-0.5, "señal")

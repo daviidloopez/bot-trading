@@ -143,6 +143,8 @@ No es una búsqueda de estrategias: se comparan los dos simuladores con las 43 p
 | Con comisiones y ajustando si se desvía un 20 % | Diferencia de Sharpe: mediana 0,0004; máxima 0,02 en solo largos y 0,075 con cortos |
 | Comprar a la apertura siguiente en vez de al cierre (Nasdaq desde 2001, y BTC) | El Sharpe cambia entre −0,04 y +0,04 |
 
+**Cartera de varios mercados.** Con un solo mercado da lo mismo que el simulador por eventos, y con tres, lo mismo que la cuenta directa. Se provocaron seis errores en el código y las pruebas detectaron los seis. Con el cruce 50/200 en Nasdaq, BTC y EURUSD (2015-2024) solo se ha mirado cómo reparte el dinero, **no cuánto gana**: de media, 21 % en Nasdaq, 5 % en BTC, 64 % en EURUSD y 10 % guardado.
+
 **Defecto de los datos:** en `^NDX` de Yahoo, la apertura repite el cierre anterior casi todos los días antes de 2001. Ningún resultado publicado del Nasdaq depende de ella. Solo la usa un diagnóstico que `scripts/11_replica_volatilidad.py` muestra en pantalla (qué parte de la varianza ocurre de noche) y que no vale antes de 2001.
 
 ## Exploraciones sueltas

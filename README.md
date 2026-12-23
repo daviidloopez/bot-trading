@@ -72,7 +72,9 @@ r = simular(m, solo_largos, jefe, cargar_velas(m), desde="2001-01-02")
 print(r.operaciones.tail())
 ```
 
-La estrategia solo recibe el pasado, así que no puede mirar el futuro ni por error. Los dos simuladores [dan lo mismo](experimentos/registro.md) en las 43 estrategias cuando no hay comisiones.
+La estrategia solo recibe el pasado, así que no puede mirar el futuro ni por error. Con [`simular_cartera`](src/engine/cartera.py) se combinan varios mercados en una sola cuenta: cada uno recibe menos dinero cuanto más se mueve, y si no hay señal, su parte se queda guardada ([ejemplo](scripts/23_cartera_tres_mercados.py)).
+
+Los dos simuladores [dan lo mismo](experimentos/registro.md) en las 43 estrategias cuando no hay comisiones.
 
 ## Qué se ha comprobado hasta ahora
 
@@ -129,7 +131,7 @@ Para repetir los experimentos, ejecuta los archivos de `scripts/` en orden. La r
 ## Limitaciones
 
 - Los experimentos publicados usan casi siempre velas diarias. Solo la ronda 5 prueba límites de pérdida.
-- El simulador por eventos trabaja con un solo activo a la vez y necesita aperturas reales: en el Nasdaq de Yahoo, desde 2001.
+- El simulador por eventos necesita aperturas reales: en el Nasdaq de Yahoo, desde 2001. En la cartera se supone cubierto el cambio de moneda.
 - Los costes son hipótesis razonables, no las tarifas de un bróker concreto.
 - Los activos se eligieron sabiendo que hoy existen y que algunos subieron mucho.
 - Probado en Windows. En Linux o macOS debería funcionar todo menos la programación automática del medidor, pero no se ha comprobado.

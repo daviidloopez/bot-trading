@@ -88,8 +88,36 @@ def _horas_recientes(dias=45) -> pd.Series:
     return s[s.index < pd.Timestamp.now(tz="UTC").normalize()]     # solo días completos
 
 
+def completar_cierre(velas: pd.DataFrame, pedir_horas) -> pd.DataFrame:
+    """Yahoo publica a veces la última vela del Nasdaq con el cierre vacío durante horas.
+
+    En ese caso se usa el cierre de la última vela horaria de esa misma sesión (difiere del oficial un
+    0,01 % de mediana). Si la sesión no llegó hasta el final, no se completa nada.
+    """
+    if not (np.isnan(velas.close.iloc[-1]) and velas.high.iloc[-1] > 0):
+        return velas
+    h = pedir_horas().close.dropna()
+    h.index = h.index.tz_convert("America/New_York")
+    h = h[h.index.date == velas.index[-1].date()]
+    if not len(h) or h.index[-1].hour < 15:
+        return velas
+    velas, c = velas.copy(), float(h.iloc[-1])
+    velas.iloc[-1, velas.columns.get_loc("close")] = c
+    log.info("Cierre del %s completado con velas horarias: %.2f", velas.index[-1].date(), c)
+    return velas
+
+
+def _yahoo_ndx() -> pd.DataFrame:
+    import yfinance as yf
+
+    def horas():
+        h = yf.download("^NDX", period="5d", interval="1h", progress=False, auto_adjust=False, multi_level_index=False)
+        return h.rename(columns=str.lower)
+    return completar_cierre(data._yahoo("^NDX"), horas)
+
+
 def datos_al_dia(activo: str) -> tuple[pr.Datos, pd.DatetimeIndex, pd.Series]:
-    fuente = {"NDX": lambda: data._yahoo("^NDX"), "BTCEUR": lambda: data._yahoo("BTC-EUR"),
+    fuente = {"NDX": _yahoo_ndx, "BTCEUR": lambda: data._yahoo("BTC-EUR"),
               "EURUSD": lambda: data._bce("EXR.D.USD.EUR.SP00.A")}[activo]
     velas, _ = data.limpiar(_insistir(fuente), solo_laborables=activo != "BTCEUR")
     # Control: el pasado que ya conocíamos no debería haber cambiado
@@ -132,6 +160,12 @@ def apuntar(fila: dict, carpeta: Path = CARPETA) -> bool:
     with ruta.open("a", encoding="utf-8", newline="") as f:
         pd.DataFrame([fila])[COLUMNAS].to_csv(f, index=False, header=nueva, lineterminator="\n")
     return True
+
+
+def hecho_hoy(pred: pd.DataFrame, ahora: datetime) -> bool:
+    """¿Están ya las tres predicciones a tiempo de hoy? La tarea se lanza cada hora y así no repite trabajo."""
+    hoy = pred[(pred.a_tiempo == "si") & pred.creado_utc.astype(str).str.startswith(ahora.strftime("%Y-%m-%d"))]
+    return set(hoy.activo) == set(ACTIVOS)
 
 
 def pct(x: float) -> float:
@@ -196,6 +230,8 @@ def ejecutar() -> int:
     logging.getLogger("yfinance").setLevel(logging.CRITICAL)
     if (CARPETA / "PAUSA").exists():
         log.info("En pausa: no se hace nada")
+        return 0
+    if hecho_hoy(leer_predicciones(), datetime.now(timezone.utc)):
         return 0
     from src.certificados import preparar_certificados
     preparar_certificados()

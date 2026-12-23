@@ -71,3 +71,31 @@ def test_con_pausa_no_hace_nada(tmp_path, monkeypatch):
     monkeypatch.setattr(md, "datos_al_dia", lambda a: pytest.fail("no debería descargar nada"))
     (tmp_path / "PAUSA").touch()
     assert md.ejecutar() == 0 and not (tmp_path / "predicciones.csv").exists()
+
+
+def _horas(dia, ultima):
+    i = pd.date_range(f"{dia} 09:30", f"{dia} {ultima}", freq="h", tz="America/New_York")
+    return pd.DataFrame({"close": np.linspace(100, 105, len(i))}, index=i)
+
+
+@pytest.mark.parametrize("ultima,esperado", [("15:30", 105.0), ("12:30", np.nan)])      # sesión completa y media sesión
+def test_cierre_vacio_se_completa_solo_si_la_sesion_acabo(ultima, esperado):
+    v = pd.DataFrame({"high": [101.0, 106], "low": [99.0, 100], "close": [100.0, np.nan]}, index=pd.to_datetime(["2026-12-21", "2026-12-22"]))
+    r = md.completar_cierre(v, lambda: _horas("2026-12-22", ultima))
+    np.testing.assert_equal(r.close.iloc[-1], esperado)
+    assert r.close.iloc[0] == 100 and np.isnan(v.close.iloc[-1])                      # no toca lo demás
+
+
+def test_si_no_falta_nada_no_se_piden_horas():
+    v = pd.DataFrame({"high": [101.0], "low": [99.0], "close": [100.0]}, index=pd.to_datetime(["2026-12-21"]))
+    assert md.completar_cierre(v, lambda: pytest.fail("no hacía falta")) is v
+
+
+def test_hecho_hoy(tmp_path):
+    ahora = datetime(2026, 12, 22, 9, tzinfo=UTC)
+    for a in ("NDX", "EURUSD"):
+        md.apuntar(fila(activo=a), tmp_path)
+    assert not md.hecho_hoy(md.leer_predicciones(tmp_path), ahora)
+    md.apuntar(fila(activo="BTCEUR"), tmp_path)
+    assert md.hecho_hoy(md.leer_predicciones(tmp_path), ahora)
+    assert not md.hecho_hoy(md.leer_predicciones(tmp_path), datetime(2026, 12, 23, 9, tzinfo=UTC))

@@ -38,6 +38,15 @@ El aviso del 5 % es: "mañana no se perderá más de X, salvo 1 de cada 20 días
 Que la Combinación prediga mejor que la EMA 0,94. Con la ventaja medida en la ronda 2, para tener un 80 % de probabilidad de detectarla harían falta unos
 **3,4 años en el Nasdaq, 9 en BTC y 23 en EURUSD**. Se apuntan las dos para ir acumulando, pero no se sacarán conclusiones antes de tiempo.
 
-## 6. Interruptor
+## 6. Cambios de funcionamiento
+
+No afectan a los modelos, los umbrales ni los criterios.
+
+- **23-12-2026, antes de la primera predicción válida del Nasdaq:** Yahoo publica a veces la última vela con el cierre vacío. En ese caso se usa el cierre de la última
+  vela horaria de la misma sesión, solo si esta llegó hasta el final. En 127 sesiones, la diferencia con el cierre oficial fue del 0,01 % de mediana. La comprobación
+  posterior usa siempre el cierre diario oficial.
+- **23-12-2026:** la tarea lo intenta cada hora de la mañana en lugar de una sola vez. Las horas límite no cambian.
+
+## 7. Interruptor
 
 Si existe un archivo llamado `PAUSA` en la carpeta `seguimiento`, el programa no hace nada.

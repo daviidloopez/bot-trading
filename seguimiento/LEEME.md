@@ -16,7 +16,7 @@ Para que se ejecute solo cada mañana en Windows:
 .\scripts\programar_medidor.ps1
 ```
 
-El ordenador tiene que estar encendido y con la sesión iniciada. Si a esa hora está apagado, lo hará al encenderlo.
+Lo intenta cada hora entre las 08:30 y las 14:30, por si el ordenador estaba apagado o los datos aún no habían salido. En cuanto tiene las tres predicciones del día, no hace nada más. Solo hace falta tener el ordenador encendido y la sesión iniciada en algún momento de la mañana.
 
 ## Cómo leer el resultado
 

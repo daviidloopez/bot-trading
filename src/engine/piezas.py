@@ -100,7 +100,7 @@ class JefeDeRiesgos:
     stop:     pérdida desde el precio medio de compra a la que se cierra todo (0.02 = 2 %). None = sin límite.
     tras_stop: qué hacer si salta el stop y el analista sigue opinando lo mismo:
               "esperar" = no volver hasta que cambie de opinión; "entrar" = volver al día siguiente;
-              "recupera" = volver cuando un cierre posterior mejore el precio al que se vendió.
+              "recupera" (por defecto) = volver cuando un cierre posterior mejore el precio al que se vendió.
     medidor:  función que recibe los cierres hasta hoy y devuelve el movimiento típico esperado mañana, en %.
 
     Nunca pide más dinero del que hay. En cortos, la posición puede pasar algo de -1 entre ajuste y ajuste si el
@@ -108,7 +108,7 @@ class JefeDeRiesgos:
     """
 
     def __init__(self, objetivo: float | None = None, banda: float = 0.2, stop: float | None = None, medidor=medidor_simple,
-                 tras_stop: str = "esperar"):
+                 tras_stop: str = "recupera"):
         if objetivo is not None and objetivo <= 0 or banda < 0 or stop is not None and not 0 < stop < 1:
             raise ValueError("Límites de riesgo sin sentido")
         if tras_stop not in ("esperar", "entrar", "recupera"):

@@ -11,6 +11,7 @@
 | Media de 200 sesiones en bolsa | Mixta: reduce caídas, pero fuera de muestra no bate con claridad al mercado 🔎 | Coincide |
 | Tendencia en Bitcoin | A favor del momentum, con dudas por costes y por resultados fuera de muestra 🔎 | Lo más prometedor, sin llegar a demostrarse |
 | Invertir menos con volatilidad alta | Discutida: el resultado original no se sostiene bien en tiempo real 🔎 | Coincide: funciona en Nasdaq y no se replica |
+| Poner un límite de pérdidas (*stop*) | Depende: ayuda si las caídas tienden a continuar y resta si el precio es azar 🔎. Sobre una media de 200 sesiones no añadió valor 🔎 | Sin probar todavía |
 | Modelos grandes de velas (Kronos) | Solo aparecen resultados de sus autores 🔎 | Peor que una fórmula de cuatro números para la volatilidad de BTC ([informe 5](05_kronos.md)) |
 
 ## Detalles que nos afectan
@@ -23,7 +24,25 @@
 
 **Kronos: cuidado con las fechas.** 📄 Se entrenó con datos hasta junio de 2024, incluidas criptomonedas, divisas e índices. Evaluarlo antes de esa fecha es preguntarle por un examen que ya ha visto. Solo valdría de julio de 2024 en adelante.
 
+## Volver a entrar después de un límite de pérdidas
+
+*Añadido el 23-12-2026, antes de probar nada sobre este tema.*
+
+**La respuesta depende de cómo se mueva el precio.** 🔎 Kaminski y Lo (2014) estudian reglas de salir y volver a entrar. Si el precio es un paseo aleatorio, el límite siempre resta rentabilidad esperada, porque te saca de un activo que de media sube. Si las caídas tienden a continuar, puede ayudar.
+
+**Se vuelve cuando la recuperación es suficiente, no por el calendario.** 🔎 Klement (2013) y Lo y Remorov (2017) vuelven a entrar cuando la subida acumulada desde la salida supera un umbral. Klement lo mide **según lo que suele moverse cada activo**: lo que en el EURUSD es una gran subida, en Bitcoin es ruido. En su resumen, las reglas mejoran el resultado ajustado al riesgo en épocas largas de bajadas, pero no en las de subidas.
+
+**Los límites muy ajustados salen caros.** 🔎 Lo y Remorov: los más estrechos rinden peor que comprar y mantener, sobre todo por los costes.
+
+**Los saltos de la noche rompen la promesa.** 📄 Arratia y Dorador (2019): entre el cierre y la apertura el precio puede saltarse el límite, y no tenerlo en cuenta exagera su utilidad. Nuestro simulador por eventos sí lo tiene en cuenta.
+
+**Esperar a la calma también cuesta.** 🔎 Daniel y Moskowitz observan que los rebotes fuertes suelen llegar después de caídas y con la volatilidad todavía alta. Quien espera a que todo esté tranquilo se los pierde.
+
+**Quizá no haga falta.** 🔎 Clare y otros (2012) concluyen que, sobre una regla de media de 200 sesiones en el S&P 500, los límites habituales no añaden valor. La propia señal ya hace de límite. Es lo primero que habrá que comprobar.
+
 ## Qué falta por leer
+
+- Los textos completos de Kaminski y Lo, Klement, Lo y Remorov, y Clare y otros. Sus webs bloquean la lectura automática o son de pago: solo se han visto resúmenes.
 
 - *Time Series Momentum: Is It There?* (Huang y otros, 2020), que cuestiona la evidencia de tendencia. La web de la editorial bloquea la lectura automática. Es **la crítica más importante a la idea que mejor ha salido**, así que merece una lectura completa.
 - *On the Performance of Volatility-Managed Portfolios* (Cederburg y otros, 2020): solo resúmenes.
@@ -38,4 +57,10 @@
 - Cederburg y otros (2020), [ficha del artículo](https://econpapers.repec.org/RePEc:eee:jfinec:v:138:y:2020:i:1:p:95-117)
 - Zakamulin, [A Comprehensive Look at the Empirical Performance of Moving Average Trading Strategies](https://papers.ssrn.com/abstract=2677212)
 - Reglas de medias en Bitcoin, [Annals of Operations Research](https://link.springer.com/article/10.1007/s10479-019-03357-1)
+- Kaminski y Lo (2014), [When Do Stop-Loss Rules Stop Losses?](https://dspace.mit.edu/handle/1721.1/114876)
+- Lo y Remorov (2017), [Stop-Loss Strategies with Serial Correlation, Regime Switching, and Transactions Costs](https://dspace.mit.edu/handle/1721.1/107017); visto en el [resumen de CXO Advisory](https://www.cxoadvisory.com/equity-premium/stop-losses-on-stock-positions-in-depth)
+- Klement (2013), *Assessing Stop-Loss and Re-Entry Strategies*; visto en el [resumen de CXO Advisory](https://www.cxoadvisory.com/technical-trading/intrinsic-momentum-framed-as-stop-lossre-entry-rules/) y en [The Idea Farm](https://news.theideafarm.com/p/stopped-then-what)
+- Arratia y Dorador (2019), [On the Efficacy of Stop-Loss Rules in the Presence of Overnight Gaps](https://upcommons.upc.edu/handle/2117/169672)
+- Clare, Seaton, Smith y Thomas (2012), [Breaking into the Blackbox](https://ideas.repec.org/p/yor/yorken/12-11.html)
+- Daniel y Moskowitz, [Momentum Crashes](https://www.nber.org/papers/w20439)
 - [Tarifas de Kraken Pro](https://www.kraken.com/pro/fees)

@@ -86,6 +86,7 @@ Los dos simuladores [dan lo mismo](experimentos/registro.md) en las 43 estrategi
 | ¿Ayuda un modelo de IA preentrenado (Kronos)? | **En esta prueba, no.** Pierde contra una fórmula de cuatro números | [5](informes/05_kronos.md) |
 | ¿Ayuda un límite de pérdidas con un segundo análisis antes de volver? | **No demostrado** en 29 mercados. Volver a comprar al día siguiente empeora el resultado | [6](informes/06_segundo_analisis.md) |
 | ¿La cartera completa gana a comprar y no tocar nada? | **No demostrado.** Cae la mitad (12 % frente a 23 %), pero gana algo menos y la diferencia puede ser suerte | [7](informes/07_cartera_completa.md) |
+| ¿Puede un ordenador aprender hacia dónde irá el mercado? | **No demostrado.** Acierta el 50,7 % de las semanas. En cambio, sí sabe si serán más movidas de lo normal | [8](informes/08_machine_learning.md) |
 
 La base teórica está en [qué dice la literatura](informes/02_que_dice_la_literatura.md).
 

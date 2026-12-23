@@ -144,6 +144,19 @@ Reglas en [protocolo_ronda6.md](protocolo_ronda6.md). Nasdaq, EURUSD y BTC (desd
 | 85 | Señales deslizadas en el tiempo (1.100 desplazamientos) | Igual o mejor Sharpe en el 13 %; igual o menor caída en el 7 % | Informativo: pista sobre las caídas, sin demostrar |
 | 86 | Cinco variantes de la cartera (sensibilidad) | Sharpe entre 0,54 y 0,78; la base, 0,74 | Informativo: no cambian la conclusión |
 
+## Ronda 7: machine learning (23-12-2026)
+
+Reglas en [protocolo_ronda7.md](protocolo_ronda7.md). 29 mercados, una fila por semana, examen año a año de 2008 a 2024. Mezcla de regresión logística, bosque y LightGBM.
+
+| # | Experimento | Resultado | Conclusión |
+|---|---|---|---|
+| 88 | **H1.** ¿Predice si subirá la semana siguiente? | Error mayor que el de la referencia (p = 0,66); acierta el 50,7 % | **No aprueba** |
+| 89 | **H2.** ¿Gana algo tras costes? | Sharpe −0,23 (−0,67 a +0,20) | **No aprueba** |
+| 90 | **H3.** ¿Mejora a seguir la tendencia de 12 meses? | −0,33 (−0,78 a +0,10) | **No aprueba** |
+| 91 | Los tres modelos por separado | Entre el 50,3 % y el 51,2 % de aciertos; Sharpe entre −0,43 y −0,08 | Informativo: ninguno predice |
+| 92 | Control: ¿será una semana más movida de lo normal? | Acierta el 54,6 %, p < 0,001 | La máquina funciona |
+| 93 | Demostración: examen con semanas al azar frente a años en orden (pregunta a tres meses) | 67 % frente a 51 %; decir siempre "sube", 57 % | El reparto al azar engaña |
+
 ## Comprobación del simulador por eventos (23-12-2026)
 
 No es una búsqueda de estrategias: se comparan los dos simuladores con las 43 pruebas ya registradas. Datos: [validacion_motor.csv](../informes/validacion_motor.csv).

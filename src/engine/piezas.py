@@ -1,0 +1,209 @@
+"""Las cinco piezas del simulador por eventos. Cada una hace solo su trabajo.
+
+| Pieza         | Nombre habitual | Qué hace                              | Qué no puede hacer    |
+|---------------|-----------------|---------------------------------------|-----------------------|
+| Mensajero     | DataFeed        | Trae la vela del día                  | Enseñar la de mañana  |
+| Analista      | Strategy        | Opina: comprar, vender o esperar      | Tocar el dinero       |
+| JefeDeRiesgos | RiskManager     | Decide cuánto, y puede decir que no   | Adivinar el precio    |
+| Broker        | Broker          | Ejecuta la orden y cobra su comisión  | Opinar                |
+| Contable      | Portfolio       | Apunta cuánto dinero queda            | Dar órdenes           |
+"""
+from dataclasses import dataclass
+
+import numpy as np
+import pandas as pd
+from scipy.signal import lfilter
+
+
+@dataclass(frozen=True)
+class Vela:
+    fecha: pd.Timestamp
+    apertura: float
+    maximo: float
+    minimo: float
+    cierre: float
+
+
+@dataclass(frozen=True)
+class Orden:
+    fraccion: float     # parte del capital que se quiere tener invertida, de -1 (corto) a 1 (todo comprado)
+    motivo: str         # "señal" (el analista ha cambiado de opinión) o "ajuste" (solo cambia la cantidad)
+
+
+@dataclass(frozen=True)
+class Operacion:
+    fecha: pd.Timestamp
+    motivo: str         # "señal", "ajuste" o "stop"
+    unidades: float     # compradas (+) o vendidas (-)
+    precio: float
+    comision: float
+
+
+# ------------------------------------------------------------ 1. Mensajero
+class Mensajero:
+    """Entrega las velas de una en una. `historia` solo llega hasta la última entregada."""
+
+    def __init__(self, velas: pd.DataFrame):
+        self._fechas = velas.index
+        self._datos = velas[["open", "high", "low", "close"]].to_numpy(float)
+        self._cierres = velas["close"].astype(float)
+        self._t = -1
+
+    def siguiente(self) -> Vela | None:
+        if self._t + 1 >= len(self._fechas):
+            return None
+        self._t += 1
+        return Vela(self._fechas[self._t], *self._datos[self._t])
+
+    @property
+    def historia(self) -> pd.Series:
+        return self._cierres.iloc[:self._t + 1]
+
+
+# ------------------------------------------------------------ 2. Analista
+class Analista:
+    """Envuelve una estrategia de `src/strategies`: cada día le enseña solo el pasado y lee su última opinión."""
+
+    def __init__(self, estrategia):
+        self.estrategia = estrategia
+
+    def opinar(self, historia: pd.Series) -> float:
+        return float(self.estrategia(historia).iloc[-1])
+
+
+class AnalistaDeTabla(Analista):
+    """Lee opiniones ya calculadas. Mucho más rápido, pero hay que fiarse de que la tabla no mira el futuro."""
+
+    def __init__(self, posicion: pd.Series):
+        self.opiniones = dict(zip(posicion.index, posicion.to_numpy(float)))
+
+    def opinar(self, historia: pd.Series) -> float:
+        return self.opiniones[historia.index[-1]]
+
+
+# ------------------------------------------------------------ 3. Jefe de riesgos
+def medidor_simple(historia: pd.Series, lam: float = 0.94) -> float:
+    """Movimiento típico esperado para mañana, en %: 94 % de lo que se pensaba + 6 % de lo que acaba de pasar."""
+    if len(historia) < 22:
+        return np.inf                                     # sin datos para medir el riesgo no se invierte
+    r2 = (100 * np.diff(np.log(historia.to_numpy()[-500:]))) ** 2      # con 500 velas, lo anterior ya no pesa
+    inicio = r2[:20].mean()
+    h, _ = lfilter([1 - lam], [1.0, -lam], r2[20:], zi=[lam * inicio])
+    return float(np.sqrt(max(h[-1], 1e-12)))
+
+
+class JefeDeRiesgos:
+    """Convierte la opinión en una cantidad de dinero.
+
+    objetivo: cuánto debe moverse la cuenta en un día normal, en %. None = obedecer al analista sin más.
+    banda:    mira la cantidad todos los días, pero solo la toca si se ha desviado más que esto (0.2 = 20 %).
+    stop:     pérdida desde el precio medio de compra a la que se cierra todo (0.02 = 2 %). None = sin límite.
+    medidor:  función que recibe los cierres hasta hoy y devuelve el movimiento típico esperado mañana, en %.
+
+    Nunca pide más dinero del que hay. En cortos, la posición puede pasar algo de -1 entre ajuste y ajuste si el
+    precio sube, porque baja el capital: la banda es lo que lo limita.
+    Si salta el stop, no vuelve a entrar hasta que el analista cambie de opinión.
+    """
+
+    def __init__(self, objetivo: float | None = None, banda: float = 0.2, stop: float | None = None, medidor=medidor_simple):
+        if objetivo is not None and objetivo <= 0 or banda < 0 or stop is not None and not 0 < stop < 1:
+            raise ValueError("Límites de riesgo sin sentido")
+        self.objetivo, self.banda, self.stop, self.medidor = objetivo, banda, stop, medidor
+        self.empezar()
+
+    def empezar(self):
+        """Olvida lo anterior: cada simulación parte de cero."""
+        self._opinion, self._vetado = 0.0, False
+
+    def decidir(self, opinion: float, historia: pd.Series, actual: float) -> Orden | None:
+        """`actual` es la parte del capital invertida ahora mismo. Devuelve None si no hay que tocar nada."""
+        if not abs(opinion) <= 1 + 1e-9:                  # también descarta los NaN
+            raise ValueError(f"Opinión no válida: {opinion}")
+        cambia, self._opinion = opinion != self._opinion, opinion
+        if cambia:
+            self._vetado = False
+        if self._vetado:
+            return None
+        fraccion = opinion
+        if self.objetivo is not None and opinion:
+            fraccion *= min(1.0, self.objetivo / self.medidor(historia))
+        if fraccion == actual:
+            return None
+        if cambia:
+            return Orden(fraccion, "señal")
+        return Orden(fraccion, "ajuste") if abs(fraccion - actual) > self.banda * abs(actual) else None
+
+    def precio_stop(self, contable: "Contable") -> float | None:
+        if self.stop is None or not contable.unidades:
+            return None
+        return contable.precio_medio * (1 - self.stop * np.sign(contable.unidades))
+
+    def ha_saltado_el_stop(self):
+        self._vetado = True
+
+
+# ------------------------------------------------------------ 4. Bróker
+class Broker:
+    """Ejecuta y cobra. `coste` reúne comisión, medio spread y deslizamiento, en tanto por uno del dinero movido."""
+
+    def __init__(self, coste: float):
+        self.coste = coste
+
+    def ejecutar(self, orden: Orden, precio: float, fecha, contable: "Contable"):
+        c, capital, valor = self.coste, contable.capital(precio), contable.unidades * precio
+        # La comisión sale del mismo dinero: se busca V tal que V = fraccion·(capital - c·|V - valor|)
+        d = np.sign(orden.fraccion * capital - valor)
+        nuevo = orden.fraccion * (capital + c * d * valor) / (1 + orden.fraccion * c * d)
+        self._operar(nuevo / precio - contable.unidades, precio, orden.motivo, fecha, contable)
+
+    def vigilar_stop(self, limite: float | None, vela: Vela, contable: "Contable") -> bool:
+        """Cierra la posición si la vela toca el límite. Si el día ya abre más allá, se vende a la apertura: peor."""
+        if limite is None or not contable.unidades:
+            return False
+        largo = contable.unidades > 0
+        if (vela.minimo > limite) if largo else (vela.maximo < limite):
+            return False
+        precio = min(vela.apertura, limite) if largo else max(vela.apertura, limite)
+        self._operar(-contable.unidades, precio, "stop", vela.fecha, contable)
+        return True
+
+    def _operar(self, unidades, precio, motivo, fecha, contable):
+        if unidades:
+            contable.apuntar(Operacion(fecha, motivo, unidades, precio, self.coste * abs(unidades) * precio))
+
+
+# ------------------------------------------------------------ 5. Contable
+class Contable:
+    """Lleva el efectivo, las unidades compradas y el libro de operaciones."""
+
+    def __init__(self, capital: float):
+        self.efectivo, self.unidades, self.precio_medio = float(capital), 0.0, np.nan
+        self.operaciones: list[Operacion] = []
+        self.gastos = 0.0                                 # comisiones y recargos acumulados
+
+    def capital(self, precio: float) -> float:
+        return self.efectivo + self.unidades * precio
+
+    def fraccion(self, precio: float) -> float:
+        return self.unidades * precio / self.capital(precio) if self.unidades else 0.0
+
+    def pasar_la_noche(self, cierre: float, interes: float, financiacion: float, recargo: float):
+        """Intereses desde el cierre anterior: del capital, de financiar la posición y los recargos del bróker."""
+        valor = self.unidades * cierre
+        self.efectivo += interes * self.capital(cierre) + financiacion * valor - recargo * abs(valor)
+        self.gastos += recargo * abs(valor)
+
+    def apuntar(self, op: Operacion):
+        antes, despues = self.unidades, self.unidades + op.unidades
+        if abs(despues) < 1e-12 * max(abs(antes), 1.0):
+            despues = 0.0
+        if not despues:
+            self.precio_medio = np.nan
+        elif antes * despues <= 0:                        # posición nueva o dada la vuelta
+            self.precio_medio = op.precio
+        elif abs(despues) > abs(antes):                   # ampliar: media ponderada. Reducir no la cambia
+            self.precio_medio = (antes * self.precio_medio + op.unidades * op.precio) / despues
+        self.efectivo -= op.unidades * op.precio + op.comision
+        self.unidades = despues
+        self.gastos += op.comision
+        self.operaciones.append(op)

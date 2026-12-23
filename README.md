@@ -9,6 +9,7 @@
 
 - **Probar tu propia estrategia** con costes realistas y ver si se distingue de la suerte.
 - **Repetir los experimentos**: 43 estrategias clásicas, predicción de volatilidad, tendencia en 26 mercados y un modelo de IA.
+- **Simular un robot día a día**, con límites de pérdida, tamaño según el riesgo y compra a la apertura siguiente.
 - **Medir el riesgo cada día** de EURUSD, Bitcoin y Nasdaq 100, sin operar.
 
 ## Empezar
@@ -50,6 +51,28 @@ Por debajo de 0,05 sería llamativo; aquí no se distingue de la suerte.
 ```
 
 Tu función recibe los precios de cierre y devuelve la posición deseada, entre −1 (corto) y 1 (largo). El motor la aplica **al día siguiente**, para que no pueda mirar el futuro, y descuenta los costes.
+
+### Simularla día a día
+
+El simulador anterior calcula toda la historia de golpe. El de [`src/engine/`](src/engine) avanza vela a vela, como un robot en directo:
+
+```
+mensajero  →  analista  →  jefe de riesgos  →  bróker  →  contable
+```
+
+```python
+from src.backtest_vec import cargar_mercado
+from src.engine import Analista, JefeDeRiesgos, cargar_velas, simular
+from src.strategies.cruce_medias import cruce_medias
+
+m = cargar_mercado("NDX")
+jefe = JefeDeRiesgos(objetivo=1.0, stop=0.05)     # que un día normal mueva la cuenta un 1 %; vender si pierde un 5 %
+solo_largos = Analista(lambda cierre: cruce_medias(cierre, 50, 200).clip(lower=0))
+r = simular(m, solo_largos, jefe, cargar_velas(m), desde="2001-01-02")
+print(r.operaciones.tail())
+```
+
+La estrategia solo recibe el pasado, así que no puede mirar el futuro ni por error. Los dos simuladores [dan lo mismo](experimentos/registro.md) en las 43 estrategias cuando no hay comisiones.
 
 ## Qué se ha comprobado hasta ahora
 
@@ -93,7 +116,7 @@ datos  →  señal  →  posición (un día de retraso)  →  costes  →  métr
 
 | Carpeta | Contenido |
 |---|---|
-| `src/` | Datos, indicadores hechos a mano, estrategias, motor de backtest, métricas, validación y medidor |
+| `src/` | Datos, indicadores hechos a mano, estrategias, los dos simuladores, métricas, validación y medidor |
 | `scripts/` | Los experimentos, numerados en orden |
 | `tests/` | Pruebas automáticas, incluida la de que ninguna estrategia mira el futuro |
 | `experimentos/` | Reglas de cada ronda y registro de todas las pruebas |
@@ -104,7 +127,8 @@ Para repetir los experimentos, ejecuta los archivos de `scripts/` en orden. La r
 
 ## Limitaciones
 
-- Solo velas diarias en casi todo, sin stops ni órdenes límite.
+- Los experimentos publicados usan casi siempre velas diarias y no llevan límites de pérdida.
+- El simulador por eventos trabaja con un solo activo a la vez y necesita aperturas reales: en el Nasdaq de Yahoo, desde 2001.
 - Los costes son hipótesis razonables, no las tarifas de un bróker concreto.
 - Los activos se eligieron sabiendo que hoy existen y que algunos subieron mucho.
 - Probado en Windows. En Linux o macOS debería funcionar todo menos la programación automática del medidor, pero no se ha comprobado.

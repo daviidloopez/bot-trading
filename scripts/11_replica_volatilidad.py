@@ -49,6 +49,7 @@ def diagnosticos():
     c = cargar("NDX")
     noche = (np.log(c.open / c.close.shift()) ** 2).groupby(c.index.year // 10 * 10).mean()
     total = (np.log(c.close).diff() ** 2).groupby(c.index.year // 10 * 10).mean()
+    # Ojo: en Yahoo, la apertura del Nasdaq repite el cierre anterior hasta 2001. Las décadas de 1980 y 1990 no valen
     print("Parte de la varianza que ocurre entre el cierre y la apertura:", (noche / total).round(2).to_dict())
     s = pd.read_parquet(RAIZ / "data" / "processed" / "prediccion_BTCEUR.parquet")
     f = ~((s.index >= "2020-03-01") & (s.index < "2020-04-01"))

@@ -118,6 +118,18 @@ Reglas en la adenda 3 del [protocolo](protocolo.md). Datos: [replica_cruce.csv](
 
 Los índices no incluyen dividendos, y eso favorece al cruce: comprar y mantener los habría cobrado siempre.
 
+## Comprobación del simulador por eventos (23-12-2026)
+
+No es una búsqueda de estrategias: se comparan los dos simuladores con las 43 pruebas ya registradas. Datos: [validacion_motor.csv](../informes/validacion_motor.csv).
+
+| Comprobación | Resultado |
+|---|---|
+| Sin comisiones y ajustando a diario | Idénticos: 7,5·10⁻¹⁶ de diferencia máxima en un día |
+| Con comisiones y ajustando si se desvía un 20 % | Diferencia de Sharpe: mediana 0,0004; máxima 0,02 en solo largos y 0,075 con cortos |
+| Comprar a la apertura siguiente en vez de al cierre (Nasdaq desde 2001, y BTC) | El Sharpe cambia entre −0,04 y +0,04 |
+
+**Defecto de los datos:** en `^NDX` de Yahoo, la apertura repite el cierre anterior casi todos los días antes de 2001. Ningún resultado publicado del Nasdaq depende de ella. Solo la usa un diagnóstico que `scripts/11_replica_volatilidad.py` muestra en pantalla (qué parte de la varianza ocurre de noche) y que no vale antes de 2001.
+
 ## Exploraciones sueltas
 
 Miradas rápidas a los datos de desarrollo, sin protocolo previo. Sirven para entender, no para aprobar nada, pero también cuentan como intentos.
@@ -125,3 +137,7 @@ Miradas rápidas a los datos de desarrollo, sin protocolo previo. Sirven para en
 | # | Pregunta | Resultado | Conclusión |
 |---|---|---|---|
 | 69 | Nasdaq: ¿qué pasa al día siguiente si el precio está muy por debajo de su media de 200 (el 10 % de días más alejados)? | Se mueve un 2,3 % de media, frente al 1,0 % de un día normal. Sube el 51 % de las veces, frente al 55 % | Avisa de agitación, no de rebote |
+| 72 | ¿Agita igual una bajada fuerte que una subida fuerte? (más de 1,5 veces lo esperado) | Movimiento al día siguiente frente a un día tranquilo: Nasdaq, +29 % tras bajar y −6 % tras subir; BTC, +58 % y +42 %; EURUSD, +2 % y +6 % | Asimetría clara solo en el Nasdaq |
+| 73 | Con un cierre igual de tranquilo, ¿importa lo que se movió por dentro? | Al día siguiente se mueve más: Nasdaq, un 38 % (27 a 50); BTC, un 50 % (23 a 83) | El recorrido del día aporta información |
+| 74 | ¿Y si la Combinación contara dos veces la misma pieza? (Nasdaq) | Repetir la EMA empeora en 30 de 35 años | Conviene que las piezas sean distintas |
+| 75 | Ajustar el tamaño a diario o solo si se desvía un 20 % (se miran costes y riesgo, no ganancias) | Coste anual: BTC, 1,64 % y 0,49 %; Nasdaq, 0,18 % y 0,05 %. El riesgo se aleja un 7-8 % de lo pedido | Se adopta el 20 % |

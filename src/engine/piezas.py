@@ -27,13 +27,13 @@ class Vela:
 @dataclass(frozen=True)
 class Orden:
     fraccion: float     # parte del capital que se quiere tener invertida, de -1 (corto) a 1 (todo comprado)
-    motivo: str         # "señal" (el analista ha cambiado de opinión) o "ajuste" (solo cambia la cantidad)
+    motivo: str         # "señal" (cambia la opinión), "ajuste" (solo la cantidad) o "reentrada" (tras un stop)
 
 
 @dataclass(frozen=True)
 class Operacion:
     fecha: pd.Timestamp
-    motivo: str         # "señal", "ajuste" o "stop"
+    motivo: str         # "señal", "ajuste", "reentrada" o "stop"
     unidades: float     # compradas (+) o vendidas (-)
     precio: float
     comision: float
@@ -98,22 +98,28 @@ class JefeDeRiesgos:
     objetivo: cuánto debe moverse la cuenta en un día normal, en %. None = obedecer al analista sin más.
     banda:    mira la cantidad todos los días, pero solo la toca si se ha desviado más que esto (0.2 = 20 %).
     stop:     pérdida desde el precio medio de compra a la que se cierra todo (0.02 = 2 %). None = sin límite.
+    tras_stop: qué hacer si salta el stop y el analista sigue opinando lo mismo:
+              "esperar" = no volver hasta que cambie de opinión; "entrar" = volver al día siguiente;
+              "recupera" = volver cuando un cierre posterior mejore el precio al que se vendió.
     medidor:  función que recibe los cierres hasta hoy y devuelve el movimiento típico esperado mañana, en %.
 
     Nunca pide más dinero del que hay. En cortos, la posición puede pasar algo de -1 entre ajuste y ajuste si el
     precio sube, porque baja el capital: la banda es lo que lo limita.
-    Si salta el stop, no vuelve a entrar hasta que el analista cambie de opinión.
     """
 
-    def __init__(self, objetivo: float | None = None, banda: float = 0.2, stop: float | None = None, medidor=medidor_simple):
+    def __init__(self, objetivo: float | None = None, banda: float = 0.2, stop: float | None = None, medidor=medidor_simple,
+                 tras_stop: str = "esperar"):
         if objetivo is not None and objetivo <= 0 or banda < 0 or stop is not None and not 0 < stop < 1:
             raise ValueError("Límites de riesgo sin sentido")
-        self.objetivo, self.banda, self.stop, self.medidor = objetivo, banda, stop, medidor
+        if tras_stop not in ("esperar", "entrar", "recupera"):
+            raise ValueError("tras_stop debe ser 'esperar', 'entrar' o 'recupera'")
+        self.objetivo, self.banda, self.stop, self.medidor, self.tras_stop = objetivo, banda, stop, medidor, tras_stop
         self.empezar()
 
     def empezar(self):
         """Olvida lo anterior: cada simulación parte de cero."""
         self._opinion, self._vetado = 0.0, False
+        self._salida, self._recien = None, False          # precio y sentido del último stop; ¿ha sido hoy?
 
     def decidir(self, opinion: float, historia: pd.Series, actual: float) -> Orden | None:
         """`actual` es la parte del capital invertida ahora mismo. Devuelve None si no hay que tocar nada."""
@@ -121,7 +127,11 @@ class JefeDeRiesgos:
             raise ValueError(f"Opinión no válida: {opinion}")
         cambia, self._opinion = opinion != self._opinion, opinion
         if cambia:
-            self._vetado = False
+            self._vetado, self._salida = False, None
+        elif self._vetado and self.tras_stop == "recupera" and not self._recien:
+            precio, sentido = self._salida
+            self._vetado = (historia.iloc[-1] - precio) * sentido <= 0
+        self._recien = False
         if self._vetado:
             return None
         fraccion = opinion
@@ -129,8 +139,8 @@ class JefeDeRiesgos:
             fraccion *= min(1.0, self.objetivo / self.medidor(historia))
         if fraccion == actual:
             return None
-        if cambia:
-            return Orden(fraccion, "señal")
+        if cambia or not actual:                          # sin nada comprado: o es la primera vez, o vuelve tras un stop
+            return Orden(fraccion, "reentrada" if self._salida else "señal")
         return Orden(fraccion, "ajuste") if abs(fraccion - actual) > self.banda * abs(actual) else None
 
     def precio_stop(self, contable: "Contable") -> float | None:
@@ -138,8 +148,9 @@ class JefeDeRiesgos:
             return None
         return contable.precio_medio * (1 - self.stop * np.sign(contable.unidades))
 
-    def ha_saltado_el_stop(self):
-        self._vetado = True
+    def ha_saltado_el_stop(self, venta: Operacion):
+        self._vetado, self._recien = self.tras_stop != "entrar", True
+        self._salida = (venta.precio, -np.sign(venta.unidades))
 
 
 # ------------------------------------------------------------ 4. Bróker

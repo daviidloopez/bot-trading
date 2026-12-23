@@ -100,10 +100,31 @@ def test_mira_cada_dia_pero_solo_toca_si_cambia_bastante():
     assert jefe.decidir(0.0, None, 0.25) == Orden(0.0, "señal")                  # si cambia la opinión, siempre
 
 
+def saltado(tras_stop, sentido=1.0):
+    """Jefe de riesgos al que le acaba de saltar el stop a un precio de 98 (o 102 en corto)."""
+    jefe = JefeDeRiesgos(stop=0.02, tras_stop=tras_stop)
+    jefe.decidir(sentido, None, 0.0)
+    jefe.ha_saltado_el_stop(Operacion(HOY, "stop", -10.0 * sentido, 100 - 2 * sentido, 0.0))
+    return jefe
+
+
+def test_tras_un_stop_entrar_al_dia_siguiente():
+    assert saltado("entrar").decidir(1.0, None, 0.0) == Orden(1.0, "reentrada")
+
+
+def test_tras_un_stop_volver_si_recupera():
+    jefe = saltado("recupera")
+    assert jefe.decidir(1.0, pd.Series([99.0]), 0.0) is None                     # el mismo día no cuenta
+    assert jefe.decidir(1.0, pd.Series([97.0]), 0.0) is None                     # sigue por debajo de 98
+    assert jefe.decidir(1.0, pd.Series([98.5]), 0.0) == Orden(1.0, "reentrada")
+    corto = saltado("recupera", sentido=-1.0)
+    assert corto.decidir(-1.0, pd.Series([101.0]), 0.0) is None
+    assert corto.decidir(-1.0, pd.Series([103.0]), 0.0) is None                  # en corto es al revés
+    assert corto.decidir(-1.0, pd.Series([101.0]), 0.0) == Orden(-1.0, "reentrada")
+
+
 def test_tras_un_stop_espera_a_que_cambie_la_opinion():
-    jefe = JefeDeRiesgos(stop=0.02)
-    jefe.decidir(1.0, None, 0.0)
-    jefe.ha_saltado_el_stop()
+    jefe = saltado("esperar")
     assert jefe.decidir(1.0, None, 0.0) is None
     assert jefe.decidir(0.0, None, 0.0) is None
     assert jefe.decidir(1.0, None, 0.0) == Orden(1.0, "señal")
@@ -137,16 +158,18 @@ def test_casi_igual_que_el_rapido_con_comisiones():
 
 
 # ------------------------------------------------------------ no se puede mirar el futuro
-def test_el_futuro_no_cambia_el_pasado():
+@pytest.mark.parametrize("tras_stop", ["esperar", "entrar", "recupera"])
+def test_el_futuro_no_cambia_el_pasado(tras_stop):
     """Con la mitad de la historia sale lo mismo que en la primera mitad de la simulación entera."""
     m, v = mercado_con_velas(coste=0.001)
     corta = mercado_con_velas(coste=0.001)[0]
     for campo in ("cierre", "exceso", "caja", "dias"):
         setattr(corta, campo, getattr(corta, campo).iloc[:400])
-    analista, jefe = Analista(lambda h: cruce_medias(h, 5, 20)), JefeDeRiesgos(objetivo=1.0, stop=0.03)
+    analista, jefe = Analista(lambda h: cruce_medias(h, 5, 20)), JefeDeRiesgos(objetivo=1.0, stop=0.03, tras_stop=tras_stop)
     entera, mitad = simular(m, analista, jefe, v), simular(corta, analista, jefe, v.iloc[:400])
     pd.testing.assert_frame_equal(entera.diario.iloc[:400], mitad.diario)
-    assert {"señal", "ajuste", "stop"} <= set(entera.operaciones.motivo)         # la prueba pasa por todo
+    todo = {"señal", "ajuste", "stop"} | (set() if tras_stop == "esperar" else {"reentrada"})
+    assert set(entera.operaciones.motivo) == todo                                # la prueba pasa por todo
 
 
 def test_dia_a_dia_igual_que_la_tabla():

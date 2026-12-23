@@ -87,7 +87,7 @@ def simular(m: Mercado, analista: Analista, jefe: JefeDeRiesgos | None = None, v
             if ejecucion == "apertura":
                 pos = contable.fraccion(vela.apertura)
             if broker.vigilar_stop(jefe.precio_stop(contable), vela, contable):   # 3. durante el día
-                jefe.ha_saltado_el_stop()
+                jefe.ha_saltado_el_stop(contable.operaciones[-1])
             hoy = contable.capital(vela.cierre)                                   # 4. el cierre
             if hoy <= 0:
                 raise RuntimeError(f"Cuenta a cero el {vela.fecha.date()}")

@@ -73,3 +73,19 @@ Las tres, solo para la mezcla, con p < 0,05 tras corregir con Holm.
 - Los fondos elegidos siguen existiendo hoy.
 - 29 mercados que se mueven en parte juntos: hay muchos menos ejemplos independientes que filas.
 - Solo precios. Nada de noticias, resultados ni datos económicos.
+
+## Adenda 1 (23-12-2026): resultado de los controles inventados
+
+> Escrita **antes** de entrenar con las respuestas reales. No cambia ni los modelos ni los criterios.
+
+| Regla escondida | H1 aprueba | H2 aprueba |
+|---|---|---|
+| Ninguna (monedas al aire) | 0 de 14 | 0 de 14 |
+| Sencilla (tendencia de 3 meses), acierta el 54 % | 5 de 7 | 7 de 7 |
+| Retorcida (depende de dos datos a la vez), acierta el 54 % | **0 de 14** | 0 de 14 |
+| Retorcida, acierta el 58 % | 7 de 7 | 6 de 7 |
+
+- **No ve fantasmas**, y encuentra una regla sencilla o una retorcida fuerte.
+- **Es ciega a una regla retorcida y débil.** Si el resultado es "no aprueba", no se podrá descartar una así.
+- Las filas segunda y cuarta se añadieron al ver que la tercera no se detectaba, para saber dónde está el límite. Los modelos no se han retocado para mejorar.
+- Para calibrar se usó un bosque equivalente y más rápido (sus predicciones se parecen un 0,93-0,95 a las del bosque del protocolo). Con los datos reales se usa el del protocolo.

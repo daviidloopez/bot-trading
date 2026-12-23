@@ -59,3 +59,11 @@ sigue cerrado.
 La diferencia se explicará por partes: hora de ejecución de Bitcoin, días apagado y datos corregidos después.
 
 **No se sacará ninguna conclusión sobre si gana o pierde.** Ocho semanas no dicen nada: para distinguir de la suerte una estrategia buena harían falta más de diez años.
+
+## Adenda 1 (23-12-2026, antes de la primera decisión)
+
+- **Sesiones que faltan.** Yahoo se salta a veces una sesión reciente del Nasdaq. Si hay velas horarias hasta el final, se reconstruye con ellas (el cierre difiere del oficial un 0,01 % de mediana).
+  Si llega más tarde, se procesa entonces, con sus precios. El medidor usa el mismo arreglo.
+- **Ensayo con 2023 y 2024**, sin tocar las reglas: coincide con el simulador al céntimo encendido a medianoche. Por las mañanas, la diferencia en 8 semanas es menor del 0,35 % el 95 % de las veces.
+  El límite del 1 % se había fijado antes y no cambia.
+- **Primera decisión prevista:** 24-12-2026.

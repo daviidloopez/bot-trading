@@ -10,6 +10,7 @@
 - **Probar tu propia estrategia** con costes realistas y ver si se distingue de la suerte.
 - **Repetir los experimentos**: 43 estrategias clásicas, predicción de volatilidad, tendencia en 26 mercados y un modelo de IA.
 - **Simular un robot día a día**, con límites de pérdida, tamaño según el riesgo y compra a la apertura siguiente.
+- **Poner un robot en marcha con dinero ficticio**, sin bróker ni claves ([cómo](seguimiento/ROBOT.md)).
 - **Medir el riesgo cada día** de EURUSD, Bitcoin y Nasdaq 100, sin operar.
 
 ## Empezar
@@ -110,7 +111,7 @@ La base teórica está en [qué dice la literatura](informes/02_que_dice_la_lite
 - **Reglas antes que resultados.** Los criterios de cada ronda se escriben en [`experimentos/`](experimentos) antes de ejecutarla.
 - **Costes siempre**, sin apalancamiento y comparando con comprar y mantener.
 - **Se cuentan todas las pruebas**, también las que salen mal, en el [registro](experimentos/registro.md).
-- **Test bajo llave.** No se ha evaluado nada con los datos de 2025 en adelante, y el código se niega a leerlos salvo que se fuerce. El medidor diario los usa solo como entrada.
+- **Test bajo llave.** No se ha evaluado nada con los datos de 2025 en adelante, y el código se niega a leerlos salvo que se fuerce. El medidor diario y el robot los usan solo como entrada.
 - **Batería estadística:** test de permutación con corrección por pruebas múltiples, Sharpe deflactado, probabilidad de sobreajuste, bootstrap por bloques, walk-forward y réplica en otros mercados.
 - **El instrumento se calibra** con mercados simulados de respuesta conocida antes de usarlo.
 
@@ -127,7 +128,7 @@ datos  →  señal  →  posición (un día de retraso)  →  costes  →  métr
 | `tests/` | Pruebas automáticas, incluida la de que ninguna estrategia mira el futuro |
 | `experimentos/` | Reglas de cada ronda y registro de todas las pruebas |
 | `informes/` | Resultados, tablas y gráficos |
-| `seguimiento/` | [Medidor diario de riesgo](seguimiento/LEEME.md): cómo ponerlo en marcha |
+| `seguimiento/` | [Medidor diario de riesgo](seguimiento/LEEME.md) y [robot con dinero ficticio](seguimiento/ROBOT.md): cómo ponerlos en marcha |
 
 Para repetir los experimentos, ejecuta los archivos de `scripts/` en orden. La ronda de tendencia necesita antes `python -m src.universo`, y las de Kronos y las redes neuronales, un entorno aparte (instrucciones en los informes [5](informes/05_kronos.md) y [9](informes/09_redes_neuronales.md)). Las fuentes de datos pueden corregir el pasado, así que tus cifras pueden variar un poco.
 

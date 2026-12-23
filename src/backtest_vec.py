@@ -36,18 +36,22 @@ class Mercado:
 
 def cargar_mercado(nombre: str, incluir_test: bool = False, fuente: str | None = None) -> Mercado:
     fuente = fuente or {"EURUSD": "BCE_EURUSD"}.get(nombre, nombre)   # el EURUSD de Yahoo tiene errores
-    cierre = cargar(fuente, incluir_test).close
+    return construir_mercado(nombre, cargar(fuente, incluir_test).close, cargar("TBILL", incluir_test).close, cargar("EURIBOR3M", incluir_test).close)
+
+
+def construir_mercado(nombre: str, cierre: pd.Series, letras: pd.Series, euribor: pd.Series) -> Mercado:
+    """Junta los precios con los tipos de interés (en % anual) y los costes de cada activo."""
     cierre = cierre[cierre.index >= "1985-10-01"]
     dias = cierre.index.to_series().diff().dt.days.fillna(0)
     r = cierre.pct_change().fillna(0.0)
 
     def interes(serie, retraso):
         """Tipo anual en % -> interés de cada periodo, usando el último dato YA publicado."""
-        t = cargar(serie, incluir_test).close.shift(retraso)
+        t = serie.shift(retraso)
         t = t.reindex(cierre.index.union(t.index)).ffill().reindex(cierre.index).bfill()
         return t.shift(1).bfill() / 100 * dias / 365
 
-    dolar, euro = interes("TBILL", 0), interes("EURIBOR3M", 1)
+    dolar, euro = interes(letras, 0), interes(euribor, 1)
     if nombre == "EURUSD":        # tener euros financiados en dólares: diferencia de tipos
         exceso, caja = r + euro - dolar, euro
     elif nombre == "BTCEUR":

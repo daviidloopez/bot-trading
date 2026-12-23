@@ -183,6 +183,16 @@ No es una búsqueda de estrategias: se comparan los dos simuladores con las 43 p
 
 **Defecto de los datos:** en `^NDX` de Yahoo, la apertura repite el cierre anterior casi todos los días antes de 2001. Ningún resultado publicado del Nasdaq depende de ella. Solo la usa un diagnóstico que `scripts/11_replica_volatilidad.py` muestra en pantalla (qué parte de la varianza ocurre de noche) y que no vale antes de 2001.
 
+## Ensayo del robot con dinero ficticio (23-12-2026)
+
+Reglas en [protocolo_robot.md](protocolo_robot.md). No busca estrategias: comprueba que en directo haría lo mismo que el simulador. Revive 2023 y 2024 día a día (`scripts/31_ensayo_robot.py`).
+
+| Cómo se enciende | Diferencia con el simulador tras 2 años | Diferencia en 8 semanas (95 % de las veces) |
+|---|---|---|
+| Cada medianoche | 0,00 % | 0,00 % |
+| Cada mañana | 0,59 % | menos de 0,35 % |
+| Por las mañanas, apagado 1 de cada 5 días | 0,32 % | menos de 0,32 % |
+
 ## Exploraciones sueltas
 
 Miradas rápidas a los datos de desarrollo, sin protocolo previo. Sirven para entender, no para aprobar nada, pero también cuentan como intentos.

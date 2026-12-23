@@ -36,6 +36,9 @@ desktop.ini
 # Configuración local
 .claude/
 
+# Robot de dinero ficticio: la cuenta de cada usuario
+seguimiento/robot/
+
 # Medidor diario: lo que genera cada usuario
 seguimiento/hoy.md
 seguimiento/*.log

@@ -88,35 +88,41 @@ def _horas_recientes(dias=45) -> pd.Series:
     return s[s.index < pd.Timestamp.now(tz="UTC").normalize()]     # solo días completos
 
 
-def completar_cierre(velas: pd.DataFrame, pedir_horas) -> pd.DataFrame:
-    """Yahoo publica a veces la última vela del Nasdaq con el cierre vacío durante horas.
+def completar_sesiones(velas: pd.DataFrame, pedir_horas, hoy=None) -> pd.DataFrame:
+    """Yahoo publica a veces una sesión reciente del Nasdaq con el cierre vacío, o se la salta entera, durante horas.
 
-    En ese caso se usa el cierre de la última vela horaria de esa misma sesión (difiere del oficial un
-    0,01 % de mediana). Si la sesión no llegó hasta el final, no se completa nada.
+    Si falta alguna de los últimos cinco días, se reconstruye con sus velas horarias (el cierre difiere del oficial
+    un 0,01 % de mediana). Solo si la sesión llegó hasta el final: las de hoy y las de media jornada no se tocan.
     """
-    if not (np.isnan(velas.close.iloc[-1]) and velas.high.iloc[-1] > 0):
+    hoy = pd.Timestamp.now(tz="UTC").tz_localize(None).normalize() if hoy is None else pd.Timestamp(hoy)
+    dias = pd.DatetimeIndex(velas.index).tz_localize(None).normalize()
+    buenas = set(dias[velas.close.notna().to_numpy()])
+    faltan = [d for d in pd.bdate_range(hoy - timedelta(days=5), hoy - timedelta(days=1)) if d not in buenas]
+    if not faltan:
         return velas
-    h = pedir_horas().close.dropna()
+    h = pedir_horas().dropna(subset=["close"])
     h.index = h.index.tz_convert("America/New_York")
-    h = h[h.index.date == velas.index[-1].date()]
-    if not len(h) or h.index[-1].hour < 15:
-        return velas
-    velas, c = velas.copy(), float(h.iloc[-1])
-    velas.iloc[-1, velas.columns.get_loc("close")] = c
-    log.info("Cierre del %s completado con velas horarias: %.2f", velas.index[-1].date(), c)
-    return velas
+    velas = velas.set_axis(dias)
+    for d in faltan:
+        x = h[h.index.date == d.date()]
+        if len(x) and x.index[-1].hour >= 15:            # si no hay velas, era festivo
+            for c, v in (("open", x.open.iloc[0]), ("high", x.high.max()), ("low", x.low.min()), ("close", x.close.iloc[-1])):
+                velas.loc[d, c] = float(v)
+            log.info("Sesión del %s completada con velas horarias: cierre %.2f", d.date(), x.close.iloc[-1])
+    return velas.sort_index()
 
 
 def _yahoo_ndx() -> pd.DataFrame:
     import yfinance as yf
 
     def horas():
-        h = yf.download("^NDX", period="5d", interval="1h", progress=False, auto_adjust=False, multi_level_index=False)
+        h = yf.download("^NDX", period="10d", interval="1h", progress=False, auto_adjust=False, multi_level_index=False)
         return h.rename(columns=str.lower)
-    return completar_cierre(data._yahoo("^NDX"), horas)
+    return completar_sesiones(data._yahoo("^NDX"), horas)
 
 
-def datos_al_dia(activo: str) -> tuple[pr.Datos, pd.DatetimeIndex, pd.Series]:
+def velas_al_dia(activo: str) -> pd.DataFrame:
+    """Velas de días ya terminados. Si la fuente ha cambiado el pasado que ya conocíamos, no se fía y da error."""
     fuente = {"NDX": _yahoo_ndx, "BTCEUR": lambda: data._yahoo("BTC-EUR"),
               "EURUSD": lambda: data._bce("EXR.D.USD.EUR.SP00.A")}[activo]
     velas, _ = data.limpiar(_insistir(fuente), solo_laborables=activo != "BTCEUR")
@@ -124,8 +130,12 @@ def datos_al_dia(activo: str) -> tuple[pr.Datos, pd.DatetimeIndex, pd.Series]:
     guardado = data.cargar({"EURUSD": "BCE_EURUSD"}.get(activo, activo)).close.iloc[-500:]
     cambio = (velas.close.reindex(guardado.index) / guardado - 1).abs()
     if cambio.isna().any() or cambio.max() > 0.005:
-        raise RuntimeError(f"{activo}: la fuente ha cambiado datos antiguos (hasta {cambio.max():.2%}); no se predice")
-    horas = None
+        raise RuntimeError(f"{activo}: la fuente ha cambiado datos antiguos (hasta {cambio.max():.2%}); no se usa")
+    return velas
+
+
+def datos_al_dia(activo: str) -> tuple[pr.Datos, pd.DatetimeIndex, pd.Series]:
+    velas, horas = velas_al_dia(activo), None
     if activo == "BTCEUR":
         horas = pd.concat([data.cargar_horarias().close, _insistir(_horas_recientes)]).sort_index()
         horas = horas[~horas.index.duplicated(keep="last")]

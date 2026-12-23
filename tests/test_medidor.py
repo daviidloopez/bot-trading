@@ -75,20 +75,42 @@ def test_con_pausa_no_hace_nada(tmp_path, monkeypatch):
 
 def _horas(dia, ultima):
     i = pd.date_range(f"{dia} 09:30", f"{dia} {ultima}", freq="h", tz="America/New_York")
-    return pd.DataFrame({"close": np.linspace(100, 105, len(i))}, index=i)
+    c = np.linspace(100, 105, len(i))
+    return pd.DataFrame({"open": c - 1, "high": c + 2, "low": c - 2, "close": c}, index=i)
 
 
-@pytest.mark.parametrize("ultima,esperado", [("15:30", 105.0), ("12:30", np.nan)])      # sesión completa y media sesión
-def test_cierre_vacio_se_completa_solo_si_la_sesion_acabo(ultima, esperado):
-    v = pd.DataFrame({"high": [101.0, 106], "low": [99.0, 100], "close": [100.0, np.nan]}, index=pd.to_datetime(["2026-12-21", "2026-12-22"]))
-    r = md.completar_cierre(v, lambda: _horas("2026-12-22", ultima))
-    np.testing.assert_equal(r.close.iloc[-1], esperado)
-    assert r.close.iloc[0] == 100 and np.isnan(v.close.iloc[-1])                      # no toca lo demás
+def _diario(*dias, vacio=None):
+    """Velas diarias como las da Yahoo. vacio: día con el cierre sin publicar."""
+    v = pd.DataFrame({"open": 99.0, "high": 101.0, "low": 98.0, "close": 100.0}, index=pd.to_datetime(list(dias)))
+    if vacio:
+        v.loc[vacio, "close"] = np.nan
+    return v
+
+
+@pytest.mark.parametrize("diario", [_diario("2026-12-17", "2026-12-18", "2026-12-21", "2026-12-22", vacio="2026-12-22"),        # cierre vacío
+                                    _diario("2026-12-17", "2026-12-18", "2026-12-21"),                                          # falta la última
+                                    _diario("2026-12-17", "2026-12-18", "2026-12-21", "2026-12-23")])                           # falta una de en medio
+@pytest.mark.parametrize("ultima,completa", [("15:30", True), ("12:30", False)])                                                # y media sesión
+def test_una_sesion_que_falta_se_completa_si_llego_al_final(diario, ultima, completa):
+    antes = diario.copy()
+    r = md.completar_sesiones(diario, lambda: _horas("2026-12-22", ultima), hoy="2026-12-23")
+    if completa:
+        assert r.loc["2026-12-22"].tolist() == [99.0, 107.0, 98.0, 105.0]
+    else:
+        assert "2026-12-22" not in r.index or np.isnan(r.close["2026-12-22"])
+    assert (r.close.drop("2026-12-22", errors="ignore") == 100).all() and r.index.is_monotonic_increasing
+    pd.testing.assert_frame_equal(diario, antes)                                      # no toca los datos de entrada
 
 
 def test_si_no_falta_nada_no_se_piden_horas():
-    v = pd.DataFrame({"high": [101.0], "low": [99.0], "close": [100.0]}, index=pd.to_datetime(["2026-12-21"]))
-    assert md.completar_cierre(v, lambda: pytest.fail("no hacía falta")) is v
+    v = _diario("2026-12-18", "2026-12-21", "2026-12-22")
+    assert md.completar_sesiones(v, lambda: pytest.fail("no hacía falta"), hoy="2026-12-23") is v
+
+
+def test_un_festivo_no_se_inventa():
+    v = _diario("2026-12-23", "2026-12-24")                                           # el 25 no hay ni velas horarias
+    r = md.completar_sesiones(v, lambda: _horas("2026-12-23", "15:30"), hoy="2026-12-28")
+    assert len(r) == 2
 
 
 def test_hecho_hoy(tmp_path):

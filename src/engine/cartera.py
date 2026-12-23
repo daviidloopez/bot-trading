@@ -103,9 +103,9 @@ class Monedero:
         self.operaciones.append({"mercado": nombre} | asdict(Operacion(fecha, motivo, unidades, precio, comision)))
 
 
-def interes_euros(fechas: pd.DatetimeIndex, incluir_test: bool = False) -> pd.Series:
+def interes_euros(fechas: pd.DatetimeIndex, euribor: pd.Series | None = None) -> pd.Series:
     """Interés de cada periodo del dinero guardado: euríbor a 3 meses, con el último dato ya publicado."""
-    t = cargar("EURIBOR3M", incluir_test).close.shift(1)
+    t = (cargar("EURIBOR3M").close if euribor is None else euribor).shift(1)
     t = t.reindex(fechas.union(t.index)).ffill().reindex(fechas).shift(1).fillna(0.0)
     return t / 100 * fechas.to_series().diff().dt.days.fillna(0) / 365
 

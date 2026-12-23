@@ -5,7 +5,8 @@ import pytest
 
 from src import metrics
 from src.backtest_vec import backtest
-from src.engine import Analista, AnalistaDeTabla, Broker, Contable, JefeDeRiesgos, Operacion, Orden, Vela, medidor_simple, simular
+from src.engine import (Analista, AnalistaDeTabla, Broker, Contable, JefeDeRiesgos, Operacion, Orden, SegundoAnalisis, Vela,
+                        medidor_simple, simular)
 from src.simulador import mercado_sintetico
 from src.strategies.cruce_medias import cruce_medias
 
@@ -123,6 +124,41 @@ def test_tras_un_stop_volver_si_recupera():
     assert corto.decidir(-1.0, pd.Series([101.0]), 0.0) == Orden(-1.0, "reentrada")
 
 
+def analizar(cierres, mueve, sentido=1.0, **kw):
+    """Respuestas del segundo análisis, día a día, con un medidor de mentira."""
+    a = SegundoAnalisis(medidor=lambda h: mueve[len(h) - 1], **kw)
+    a.empezar(sentido)
+    return [a.responder(pd.Series(cierres[:k + 1])) for k in range(len(cierres))]
+
+
+def test_segundo_analisis_exige_las_dos_cosas():
+    # Vende y el cierre es 100; baja a 90. Con movimientos del 2 %, hace falta un +4 % desde 90: 93,6
+    assert analizar([100, 90, 93, 94], [2.5, 2.5, 2, 2]) == ["esperar"] * 3 + ["entrar"]
+    assert analizar([100, 90, 97, 97], [2.5, 2.5, 2.5, 2.5])[-1] == "esperar"    # recuperado, pero no se calma
+    assert analizar([100, 90, 91, 91], [2.5, 2.5, 1.5, 1.5])[-1] == "esperar"    # calmado, pero no se recupera
+    # En corto, recuperarse es bajar desde el cierre más alto
+    assert analizar([100, 110, 107, 105], [2.5, 2.5, 2, 2], sentido=-1.0) == ["esperar"] * 3 + ["entrar"]
+
+
+def test_segundo_analisis_se_rinde():
+    r = analizar([100.0] * 8, [2.0] * 8, paciencia=5)
+    assert r == ["esperar"] * 6 + ["fallo"] * 2
+
+
+def test_segundo_analisis_dentro_del_jefe():
+    mueve = {"hoy": 2.5}
+    medidor = lambda h: mueve["hoy"]
+    jefe = JefeDeRiesgos(stop_movimientos=5, medidor=medidor, tras_stop=SegundoAnalisis(medidor=medidor))
+    jefe.decidir(1.0, pd.Series([100.0]), 0.0)
+    assert jefe.precio_stop(comprado()) == pytest.approx(87.5)                   # 5 movimientos de 2,5 %
+    jefe.ha_saltado_el_stop(Operacion(HOY, "stop", -10.0, 87.5, 0.0))
+    assert jefe.decidir(1.0, pd.Series([86.0]), 0.0) is None
+    mueve["hoy"] = 2.0
+    assert jefe.decidir(1.0, pd.Series([88.0]), 0.0) is None
+    assert jefe.decidir(1.0, pd.Series([90.0]), 0.0) == Orden(1.0, "reentrada")
+    assert jefe.precio_stop(comprado(precio=90.0)) == pytest.approx(81.0)        # el límite nuevo usa el medidor de hoy
+
+
 def test_tras_un_stop_espera_a_que_cambie_la_opinion():
     jefe = saltado("esperar")
     assert jefe.decidir(1.0, None, 0.0) is None
@@ -158,7 +194,7 @@ def test_casi_igual_que_el_rapido_con_comisiones():
 
 
 # ------------------------------------------------------------ no se puede mirar el futuro
-@pytest.mark.parametrize("tras_stop", ["esperar", "entrar", "recupera"])
+@pytest.mark.parametrize("tras_stop", ["esperar", "entrar", "recupera", SegundoAnalisis(calma=0.02, recuperacion=0.5)])
 def test_el_futuro_no_cambia_el_pasado(tras_stop):
     """Con la mitad de la historia sale lo mismo que en la primera mitad de la simulación entera."""
     m, v = mercado_con_velas(coste=0.001)

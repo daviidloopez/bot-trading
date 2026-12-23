@@ -118,6 +118,21 @@ Reglas en la adenda 3 del [protocolo](protocolo.md). Datos: [replica_cruce.csv](
 
 Los índices no incluyen dividendos, y eso favorece al cruce: comprar y mantener los habría cobrado siempre.
 
+## Ronda 5: segundo análisis tras el límite de pérdidas (23-12-2026)
+
+Reglas en [protocolo_ronda5.md](protocolo_ronda5.md). Cruce 50/200, solo largos, 29 mercados, 2001-2024. Límite a 5 movimientos típicos. Todo frente a no poner límite (Sharpe 0,44), salvo la 78.
+
+| # | Experimento | Resultado | Conclusión |
+|---|---|---|---|
+| 77 | **H1.** Límite con segundo análisis (E) | +0,03 (−0,06 a +0,12); p corregida = 0,50; mejora en 15 de 29 | **No aprueba** |
+| 78 | **H2.** Segundo análisis (E) frente a volver si se recupera (D) | +0,02 (−0,03 a +0,08); p corregida = 0,50; mejora en 14 de 29 | **No aprueba** |
+| 79 | Límite y esperar a una señal nueva (B) | +0,07 (−0,09 a +0,23); 18 de 29 | Informativo: no se distingue de cero |
+| 80 | Límite y volver al día siguiente (C) | −0,05 (−0,08 a −0,01); 8 de 29 | Informativo: empeora |
+| 81 | Límite y volver si se recupera (D) | +0,01 (−0,03 a +0,05); 16 de 29 | Informativo: no se distingue de cero |
+| 82 | Ocho variantes de E (sensibilidad) | De +0,02 a +0,07, todas con el cero dentro del intervalo | Los ajustes no cambian la conclusión |
+
+**Consecuencia:** el robot no lleva límite de pérdidas por defecto, como fijaba el protocolo.
+
 ## Comprobación del simulador por eventos (23-12-2026)
 
 No es una búsqueda de estrategias: se comparan los dos simuladores con las 43 pruebas ya registradas. Datos: [validacion_motor.csv](../informes/validacion_motor.csv).

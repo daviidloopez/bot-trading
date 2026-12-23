@@ -82,6 +82,7 @@ La estrategia solo recibe el pasado, así que no puede mirar el futuro ni por er
 | ¿Se puede predecir la volatilidad? | **Sí**, y se confirma en otras seis bolsas | [3](informes/03_prediccion_volatilidad.md) |
 | ¿Funciona seguir la tendencia en 26 mercados a la vez? | **No demostrado.** En divisas funcionó hasta los 90 y se fue apagando | [4](informes/04_tendencia_muchos_mercados.md) |
 | ¿Ayuda un modelo de IA preentrenado (Kronos)? | **En esta prueba, no.** Pierde contra una fórmula de cuatro números | [5](informes/05_kronos.md) |
+| ¿Ayuda un límite de pérdidas con un segundo análisis antes de volver? | **No demostrado** en 29 mercados. Volver a comprar al día siguiente empeora el resultado | [6](informes/06_segundo_analisis.md) |
 
 La base teórica está en [qué dice la literatura](informes/02_que_dice_la_literatura.md).
 
@@ -127,7 +128,7 @@ Para repetir los experimentos, ejecuta los archivos de `scripts/` en orden. La r
 
 ## Limitaciones
 
-- Los experimentos publicados usan casi siempre velas diarias y no llevan límites de pérdida.
+- Los experimentos publicados usan casi siempre velas diarias. Solo la ronda 5 prueba límites de pérdida.
 - El simulador por eventos trabaja con un solo activo a la vez y necesita aperturas reales: en el Nasdaq de Yahoo, desde 2001.
 - Los costes son hipótesis razonables, no las tarifas de un bróker concreto.
 - Los activos se eligieron sabiendo que hoy existen y que algunos subieron mucho.

@@ -1,0 +1,243 @@
+{
+ "semanas": 1253,
+ "desde": "2001-01-05",
+ "saltos_E": 287,
+ "hipotesis": {
+  "H1": {
+   "sharpe": 0.4711643431808352,
+   "sharpe_ref": 0.43939188200854196,
+   "dif": 0.031772461172293265,
+   "dif_bajo": -0.056236343401018886,
+   "dif_alto": 0.11745250003461469,
+   "p": 0.27225,
+   "mercados_mejor": 15,
+   "mercados_con_saltos": 29,
+   "p_holm": 0.5025,
+   "aprueba": false
+  },
+  "H2": {
+   "sharpe": 0.4711643431808352,
+   "sharpe_ref": 0.4495275456067284,
+   "dif": 0.021636797574106803,
+   "dif_bajo": -0.03486304378497953,
+   "dif_alto": 0.07631453951761931,
+   "p": 0.25125,
+   "mercados_mejor": 14,
+   "mercados_con_saltos": 29,
+   "p_holm": 0.5025,
+   "aprueba": false
+  }
+ },
+ "reglas": {
+  "A. Sin límite": {
+   "sharpe": 0.43939188200854196,
+   "dif": 0.0,
+   "mercados_mejor_que_A": 0,
+   "caida_igual_riesgo": -0.26194818185366664,
+   "saltos": 0,
+   "reentradas": 0,
+   "dias_fuera": 0.0,
+   "mercado_estando_fuera_medio": 0.0
+  },
+  "B. Esperar": {
+   "sharpe": 0.5050770781526032,
+   "sharpe_ref": 0.43939188200854196,
+   "dif": 0.06568519614406121,
+   "dif_bajo": -0.09120389227361347,
+   "dif_alto": 0.22626455770475506,
+   "p": 0.22925,
+   "mercados_mejor_que_A": 18,
+   "caida_igual_riesgo": -0.17762890928412212,
+   "saltos": 218,
+   "reentradas": 0,
+   "dias_fuera": 0.24591897733020646,
+   "mercado_estando_fuera_medio": 0.0204340924346483
+  },
+  "C. Entrar": {
+   "sharpe": 0.3922445132844241,
+   "sharpe_ref": 0.43939188200854196,
+   "dif": -0.047147368724117844,
+   "dif_bajo": -0.0808342064874042,
+   "dif_alto": -0.013554728967537918,
+   "p": 0.99975,
+   "mercados_mejor_que_A": 8,
+   "caida_igual_riesgo": -0.2900699288478784,
+   "saltos": 338,
+   "reentradas": 322,
+   "dias_fuera": 0.0,
+   "mercado_estando_fuera_medio": 0.0
+  },
+  "D. Recupera": {
+   "sharpe": 0.4495275456067284,
+   "sharpe_ref": 0.43939188200854196,
+   "dif": 0.010135663598186462,
+   "dif_bajo": -0.032841044035410855,
+   "dif_alto": 0.05408181275449207,
+   "p": 0.3695,
+   "mercados_mejor_que_A": 16,
+   "caida_igual_riesgo": -0.2303239737101902,
+   "saltos": 311,
+   "reentradas": 246,
+   "dias_fuera": 0.013772014530739873,
+   "mercado_estando_fuera_medio": -0.020298228309038192
+  },
+  "E. Segundo análisis": {
+   "sharpe": 0.4711643431808352,
+   "sharpe_ref": 0.43939188200854196,
+   "dif": 0.031772461172293265,
+   "dif_bajo": -0.056236343401018886,
+   "dif_alto": 0.11745250003461469,
+   "p": 0.27225,
+   "mercados_mejor_que_A": 15,
+   "caida_igual_riesgo": -0.1984635306595811,
+   "saltos": 287,
+   "reentradas": 173,
+   "dias_fuera": 0.045397066262013154,
+   "mercado_estando_fuera_medio": -0.023005710298534626
+  },
+  "E, límite a 3": {
+   "sharpe": 0.49919459095447954,
+   "sharpe_ref": 0.43939188200854196,
+   "dif": 0.05980270894593759,
+   "dif_bajo": -0.06153042730936343,
+   "dif_alto": 0.1795146684812706,
+   "p": 0.18725,
+   "mercados_mejor_que_A": 12,
+   "caida_igual_riesgo": -0.19872588750106623,
+   "saltos": 491,
+   "reentradas": 336,
+   "dias_fuera": 0.08204579942060974,
+   "mercado_estando_fuera_medio": -0.0027216954295293193
+  },
+  "E, límite a 8": {
+   "sharpe": 0.48464570010744573,
+   "sharpe_ref": 0.43939188200854196,
+   "dif": 0.045253818098903775,
+   "dif_bajo": -0.02310321464775196,
+   "dif_alto": 0.12661809880075076,
+   "p": 0.15325,
+   "mercados_mejor_que_A": 19,
+   "caida_igual_riesgo": -0.19432425597410763,
+   "saltos": 148,
+   "reentradas": 61,
+   "dias_fuera": 0.0194624545914379,
+   "mercado_estando_fuera_medio": -0.04569492321100008
+  },
+  "E, recuperación 1": {
+   "sharpe": 0.46463646554542387,
+   "sharpe_ref": 0.43939188200854196,
+   "dif": 0.025244583536881915,
+   "dif_bajo": -0.05496695993011945,
+   "dif_alto": 0.1063774379234357,
+   "p": 0.31375,
+   "mercados_mejor_que_A": 14,
+   "caida_igual_riesgo": -0.1942193699095529,
+   "saltos": 291,
+   "reentradas": 190,
+   "dias_fuera": 0.04016645974157355,
+   "mercado_estando_fuera_medio": -0.02229660397591789
+  },
+  "E, recuperación 3": {
+   "sharpe": 0.48638303443958847,
+   "sharpe_ref": 0.43939188200854196,
+   "dif": 0.04699115243104651,
+   "dif_bajo": -0.046977779770858,
+   "dif_alto": 0.13696460360422266,
+   "p": 0.176,
+   "mercados_mejor_que_A": 15,
+   "caida_igual_riesgo": -0.1997711206246131,
+   "saltos": 279,
+   "reentradas": 152,
+   "dias_fuera": 0.05196119004920219,
+   "mercado_estando_fuera_medio": -0.02943120012638077
+  },
+  "E, calma 0 %": {
+   "sharpe": 0.45396286293780636,
+   "sharpe_ref": 0.43939188200854196,
+   "dif": 0.014570980929264399,
+   "dif_bajo": -0.057351852871476275,
+   "dif_alto": 0.09075782467172967,
+   "p": 0.4095,
+   "mercados_mejor_que_A": 17,
+   "caida_igual_riesgo": -0.20662021319788737,
+   "saltos": 300,
+   "reentradas": 220,
+   "dias_fuera": 0.02471605278889042,
+   "mercado_estando_fuera_medio": -0.04204591963676914
+  },
+  "E, calma 20 %": {
+   "sharpe": 0.4886392288854836,
+   "sharpe_ref": 0.43939188200854196,
+   "dif": 0.049247346876941656,
+   "dif_bajo": -0.06372175726854694,
+   "dif_alto": 0.16148810735497038,
+   "p": 0.21475,
+   "mercados_mejor_que_A": 14,
+   "caida_igual_riesgo": -0.19279907831717003,
+   "saltos": 284,
+   "reentradas": 126,
+   "dias_fuera": 0.0767692095461443,
+   "mercado_estando_fuera_medio": -0.021498839653938718
+  },
+  "E, paciencia 20": {
+   "sharpe": 0.5051304705156785,
+   "sharpe_ref": 0.43939188200854196,
+   "dif": 0.06573858850713654,
+   "dif_bajo": -0.03720251086570056,
+   "dif_alto": 0.17507040939820845,
+   "p": 0.124,
+   "mercados_mejor_que_A": 17,
+   "caida_igual_riesgo": -0.1907841229242031,
+   "saltos": 271,
+   "reentradas": 133,
+   "dias_fuera": 0.07453901687589093,
+   "mercado_estando_fuera_medio": -0.05499159427385794
+  },
+  "E, paciencia 250": {
+   "sharpe": 0.4711643431808352,
+   "sharpe_ref": 0.43939188200854196,
+   "dif": 0.031772461172293265,
+   "dif_bajo": -0.056236343401018886,
+   "dif_alto": 0.11745250003461469,
+   "p": 0.27225,
+   "mercados_mejor_que_A": 15,
+   "caida_igual_riesgo": -0.1984635306595811,
+   "saltos": 287,
+   "reentradas": 173,
+   "dias_fuera": 0.045397066262013154,
+   "mercado_estando_fuera_medio": -0.023005710298534626
+  }
+ },
+ "clases": {
+  "Bolsa": {
+   "E-A": 0.05591311986379788,
+   "E-D": 0.03815853528236346,
+   "D-A": 0.01775458458143442
+  },
+  "Bonos": {
+   "E-A": -0.07160612336534289,
+   "E-D": 0.01009315071549094,
+   "D-A": -0.08169927408083383
+  },
+  "Materias primas": {
+   "E-A": -0.025470016858975653,
+   "E-D": -0.047137739195239114,
+   "D-A": 0.021667722336263462
+  },
+  "Divisas": {
+   "E-A": -0.012695172751832517,
+   "E-D": -0.013908848725558531,
+   "D-A": 0.0012136759737260139
+  },
+  "Cripto": {
+   "E-A": 0.03650033090943805,
+   "E-D": -0.03212490242355681,
+   "D-A": 0.06862523333299486
+  },
+  "Sin BTC ni QQQ": {
+   "E-A": 0.028995135693885454,
+   "E-D": 0.024954013835031097,
+   "D-A": 0.004041121858854357
+  }
+ }
+}

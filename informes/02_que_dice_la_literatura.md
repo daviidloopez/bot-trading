@@ -11,7 +11,7 @@
 | Media de 200 sesiones en bolsa | Mixta: reduce caídas, pero fuera de muestra no bate con claridad al mercado 🔎 | Coincide |
 | Tendencia en Bitcoin | A favor del momentum, con dudas por costes y por resultados fuera de muestra 🔎 | Lo más prometedor, sin llegar a demostrarse |
 | Invertir menos con volatilidad alta | Discutida: el resultado original no se sostiene bien en tiempo real 🔎 | Coincide: funciona en Nasdaq y no se replica |
-| Poner un límite de pérdidas (*stop*) | Depende: ayuda si las caídas tienden a continuar y resta si el precio es azar 🔎. Sobre una media de 200 sesiones no añadió valor 🔎 | Sin probar todavía |
+| Poner un límite de pérdidas (*stop*) | Depende: ayuda si las caídas tienden a continuar y resta si el precio es azar 🔎. Sobre una media de 200 sesiones no añadió valor 🔎 | Coincide: no se distingue de la suerte en 29 mercados ([informe 6](06_segundo_analisis.md)) |
 | Modelos grandes de velas (Kronos) | Solo aparecen resultados de sus autores 🔎 | Peor que una fórmula de cuatro números para la volatilidad de BTC ([informe 5](05_kronos.md)) |
 
 ## Detalles que nos afectan
@@ -38,7 +38,7 @@
 
 **Esperar a la calma también cuesta.** 🔎 Daniel y Moskowitz observan que los rebotes fuertes suelen llegar después de caídas y con la volatilidad todavía alta. Quien espera a que todo esté tranquilo se los pierde.
 
-**Quizá no haga falta.** 🔎 Clare y otros (2012) concluyen que, sobre una regla de media de 200 sesiones en el S&P 500, los límites habituales no añaden valor. La propia señal ya hace de límite. Es lo primero que habrá que comprobar.
+**Quizá no haga falta.** 🔎 Clare y otros (2012) concluyen que, sobre una regla de media de 200 sesiones en el S&P 500, los límites habituales no añaden valor. La propia señal ya hace de límite. Nuestra ronda 5 apunta en la misma dirección.
 
 ## Qué falta por leer
 

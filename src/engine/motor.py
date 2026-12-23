@@ -65,7 +65,7 @@ def simular(m: Mercado, analista: Analista, jefe: JefeDeRiesgos | None = None, v
     jefe = jefe or JefeDeRiesgos()
     jefe.empezar()
     desde = _fecha(desde, m.cierre.index)
-    _comprobar(velas, m, ejecucion, jefe.stop is not None, desde)
+    _comprobar(velas, m, ejecucion, jefe.con_stop, desde)
 
     primero = int(m.cierre.index.searchsorted(desde))
     caja = m.caja.to_numpy(float)

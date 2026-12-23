@@ -10,7 +10,7 @@ Ejemplo:
 """
 from src.engine.motor import Resultado, cargar_velas, simular
 from src.engine.piezas import (Analista, AnalistaDeTabla, Broker, Contable, JefeDeRiesgos, Mensajero, Operacion, Orden,
-                               Vela, medidor_simple)
+                               SegundoAnalisis, Vela, medidor_simple)
 
 __all__ = ["Analista", "AnalistaDeTabla", "Broker", "Contable", "JefeDeRiesgos", "Mensajero", "Operacion", "Orden",
-           "Resultado", "Vela", "cargar_velas", "medidor_simple", "simular"]
+           "Resultado", "SegundoAnalisis", "Vela", "cargar_velas", "medidor_simple", "simular"]

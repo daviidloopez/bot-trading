@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi robot</title>
+<style>
+:root {
+  --chasis: #c8d6da; --chasis-claro: #dbe5e8; --surco: #9db1b7; --tinta: #13262d; --tinta-2: #45606a;
+  --pantalla: #0d2b35; --rejilla: #1f4653; --traza: #e6f1f0; --traza-2: #8fb0b8;
+  --sube: #63d9ae; --baja: #ff7d6b; --rapida: #ffd166; --lenta: #8ecbff;
+  --ndx: #2f6fdb; --eur: #0b9c86; --btc: #e8692c; --guardado: #eef3f4; --cinta: #b3261e;
+  --letra: "Bahnschrift", "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
+}
+* { box-sizing: border-box; }
+html { color-scheme: light; }
+body { margin: 0; background: var(--chasis); color: var(--tinta); font: 400 1rem/1.45 var(--letra); font-variant-numeric: tabular-nums; }
+.aparato { max-width: 1180px; margin: 0 auto; padding: 1.1rem 1rem 3rem; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--ndx); outline-offset: 2px; }
+
+/* Cabecera */
+.cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; }
+.cinta { background: var(--cinta); color: #fff; padding: .28rem .8rem .3rem; border-radius: 2px; font-size: 1.05rem; letter-spacing: .09em; transform: rotate(-1.2deg);
+  text-shadow: 0 1px 0 rgba(255,255,255,.35), 0 -1px 0 rgba(0,0,0,.35); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.modo { display: inline-flex; background: var(--surco); border-radius: 8px; padding: 3px; }
+.modo button { border: 0; background: none; padding: .42rem .9rem; border-radius: 6px; cursor: pointer; }
+.modo button[aria-pressed="true"] { background: var(--chasis-claro); box-shadow: 0 1px 2px rgba(19,38,45,.35); }
+
+.cuenta { margin: 1.1rem 0 .9rem; }
+.cuenta p { margin: 0; }
+.cuenta .cifra { font-size: clamp(2.9rem, 11vw, 4.6rem); line-height: 1; font-weight: 600; letter-spacing: -.01em; margin: .1rem 0 .35rem; }
+.cuenta .cifra small { font-size: .5em; font-weight: 400; }
+.cuenta .cambio { font-size: 1.08rem; color: var(--tinta-2); min-height: 1.6em; }
+.gana { color: #08664f; } .pierde { color: #a32116; }
+
+/* Pantalla y canales */
+.banco { display: grid; gap: .9rem; }
+.pantalla { position: relative; background: var(--pantalla); border-radius: 16px; box-shadow: inset 0 0 0 1px #06171d, 0 0 0 7px #33474e, 0 0 0 8px #1d2d33; margin: 8px; overflow: hidden; }
+.pantalla canvas { display: block; width: 100%; height: clamp(300px, 54vw, 470px); touch-action: pan-y; }
+.lectura { position: absolute; left: 14px; top: 10px; right: 14px; color: var(--traza); font-size: .92rem; line-height: 1.4; pointer-events: none; }
+.lectura b { font-weight: 600; font-size: 1.08rem; }
+.lectura span { color: var(--traza-2); margin-right: .8em; white-space: nowrap; }
+.lectura i { font-style: normal; display: inline-block; width: 1.1em; height: 3px; vertical-align: .25em; margin-right: .3em; }
+.canales { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
+.canal { display: grid; grid-template-columns: auto 1fr; column-gap: .6rem; align-items: center; align-content: center; text-align: left; background: var(--chasis-claro); border: 1px solid var(--surco); border-bottom-width: 4px;
+  border-radius: 8px; padding: .55rem .7rem .5rem; cursor: pointer; }
+.canal[aria-pressed="true"] { border-bottom-width: 1px; margin-top: 3px; background: #fff; border-color: var(--tinta); }
+.toma { width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 4px solid var(--c); background: var(--tinta); grid-row: span 2; }
+.canal strong { font-weight: 600; } .canal em { font-style: normal; color: var(--tinta-2); font-size: .92rem; }
+
+/* Mandos de la repetición */
+.mandos { display: grid; grid-template-columns: auto 1fr; gap: .5rem .8rem; align-items: center; margin: .2rem 8px 0; }
+.mandos[hidden] { display: none; }
+.marcha { background: var(--tinta); color: #fff; border: 0; border-radius: 8px; padding: .55rem 1.1rem; min-width: 6.6rem; cursor: pointer; }
+.mandos input[type=range] { width: 100%; accent-color: var(--tinta); height: 1.6rem; }
+.velocidad { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; color: var(--tinta-2); }
+.velocidad label { cursor: pointer; } .velocidad input { accent-color: var(--tinta); }
+
+/* Grupos rotulados, como en el frontal de un aparato */
+.grupos { display: grid; gap: 1.3rem; margin-top: 1.5rem; }
+fieldset { border: 1.5px solid var(--surco); border-radius: 10px; margin: 0; padding: .7rem 1rem 1rem; min-width: 0; }
+legend { padding: 0 .5rem; margin-left: -.2rem; font-size: 1.12rem; font-weight: 600; }
+.barra { display: flex; height: 2.1rem; border-radius: 6px; overflow: hidden; background: var(--guardado); }
+.barra div { min-width: 0; } .barra .corto { background-image: repeating-linear-gradient(135deg, transparent 0 6px, rgba(255,255,255,.38) 6px 10px); }
+table { width: 100%; border-collapse: collapse; margin-top: .7rem; }
+th { text-align: right; font-weight: 400; color: var(--tinta-2); font-size: .92rem; padding: .2rem 0; } th:first-child, td:first-child { text-align: left; }
+td { text-align: right; padding: .5rem 0 .5rem .7rem; border-top: 1px solid var(--surco); vertical-align: top; white-space: nowrap; }
+td:first-child { white-space: normal; padding-left: 0; } th { white-space: nowrap; padding-left: .7rem; } th:first-child { padding-left: 0; }
+td small { display: block; color: var(--tinta-2); font-size: .9rem; }
+.punto { display: inline-block; width: .72rem; height: .72rem; border-radius: 3px; margin-right: .45rem; background: var(--c); }
+.diario { list-style: none; margin: .2rem 0 0; padding: 0; max-height: 25rem; overflow: auto; padding-right: .7rem; scrollbar-width: thin; scrollbar-color: var(--surco) transparent; }
+.diario li { padding: .6rem 0; border-top: 1px solid var(--surco); } .diario li:first-child { border-top: 0; }
+.diario time { color: var(--tinta-2); font-size: .92rem; display: block; } .diario p { margin: 0; } .diario p + p { color: var(--tinta-2); font-size: .95rem; }
+.escala { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin: .35rem 0 .2rem; } .escala span { height: .75rem; background: var(--chasis-claro); border: 1px solid var(--surco); border-radius: 2px; }
+.escala span.si { background: var(--tinta); border-color: var(--tinta); }
+.riesgo { padding: .55rem 0; border-top: 1px solid var(--surco); } .riesgo:first-of-type { border-top: 0; } .riesgo p { margin: 0; } .riesgo p + div + p { color: var(--tinta-2); font-size: .95rem; }
+.aviso { background: #fff; border-left: 5px solid var(--cinta); padding: .6rem .9rem; margin: 0 0 1rem; } .aviso p { margin: .15rem 0; }
+.nota { color: var(--tinta-2); font-size: .95rem; max-width: 68ch; margin: 1.6rem 0 0; }
+[hidden] { display: none !important; }
+
+@media (min-width: 900px) {
+  .aparato { padding: 1.6rem 1.6rem 3rem; }
+  .banco { grid-template-columns: 1fr 232px; align-items: start; } .banco .pantalla { grid-row: span 2; }
+  .canales { grid-template-columns: 1fr; margin-top: 8px; gap: .65rem; } .canal { padding: .8rem .85rem .75rem; }
+  .mandos { grid-template-columns: 1fr; margin: .4rem 0 0; } .velocidad { flex-direction: column; }
+  .grupos { grid-template-columns: 1.15fr 1fr; align-items: start; } .grupos .ancho { grid-row: span 2; }
+}
+</style>
+</head>
+<body>
+<main class="aparato">
+  <header class="cabecera">
+    <span class="cinta">Dinero ficticio</span>
+    <div class="modo" role="group" aria-label="Qué ver">
+      <button type="button" data-modo="directo">En directo</button>
+      <button type="button" data-modo="repeticion">Repetición 2023-2024</button>
+    </div>
+  </header>
+
+  <section class="cuenta" aria-live="off">
+    <p id="titulo"></p>
+    <p class="cifra" id="cifra"></p>
+    <p class="cambio" id="cambio"></p>
+  </section>
+  <div class="aviso" id="avisos" hidden></div>
+
+  <section class="banco">
+    <div class="pantalla">
+      <canvas id="tubo" role="img" aria-label="Gráfico"></canvas>
+      <div class="lectura" id="lectura"></div>
+    </div>
+    <div class="canales" id="canales" role="group" aria-label="Qué se ve en la pantalla"></div>
+    <div class="mandos" id="mandos">
+      <button type="button" class="marcha" id="marcha">Reproducir</button>
+      <input type="range" id="dia" min="0" value="0" aria-label="Día de la repetición">
+      <div class="velocidad" role="radiogroup" aria-label="Velocidad">
+        <label><input type="radio" name="v" value="6"> Lenta</label>
+        <label><input type="radio" name="v" value="18" checked> Normal</label>
+        <label><input type="radio" name="v" value="60"> Rápida</label>
+      </div>
+    </div>
+  </section>
+
+  <section class="grupos">
+    <fieldset class="ancho">
+      <legend>Dónde está el dinero</legend>
+      <div class="barra" id="barra" aria-hidden="true"></div>
+      <table>
+        <thead><tr><th scope="col">Mercado</th><th scope="col">Tiene</th><th scope="col">Va ganando</th></tr></thead>
+        <tbody id="posiciones"></tbody>
+      </table>
+    </fieldset>
+    <fieldset>
+      <legend>Diario del robot</legend>
+      <ol class="diario" id="diario"></ol>
+    </fieldset>
+    <fieldset id="medidor">
+      <legend>Medidor de riesgo</legend>
+      <div id="riesgos"></div>
+    </fieldset>
+  </section>
+  <p class="nota" id="nota"></p>
+</main>
+
+<script>
+const D = /*DATOS*/null;
+const M = { NDX: { n: "Nasdaq", c: "--ndx", d: 0 }, EURUSD: { n: "EURUSD", c: "--eur", d: 4 }, BTCEUR: { n: "Bitcoin", c: "--btc", d: 0 } }, IDS = Object.keys(M);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const $ = id => document.getElementById(id);
+const num = (x, d = 2) => new Intl.NumberFormat("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: "always" }).format(Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).replace("-", "−");
+const signo = (x, d = 2) => (x > 0.5 * 10 ** -d ? "+" : "") + num(x, d);
+const fecha = (t, largo) => new Date(t * 864e5).toLocaleDateString("es-ES", { timeZone: "UTC", day: "numeric", month: largo ? "long" : "short", year: "numeric" });
+const dia = s => Math.floor(Date.parse(s.slice(0, 10) + "T00:00Z") / 864e5);
+const clase = x => x > 0.005 ? "gana" : x < -0.005 ? "pierde" : "";
+const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const est = { modo: "directo", canal: "cuenta", k: 0, marcha: false, vel: 18, raton: null, vivo: null };
+
+/* Cada modo tiene la misma forma: días, capital, partes por mercado, velas y operaciones */
+for (const f of [D.directo, D.repeticion]) if (f) {
+  f.ops.forEach(o => { o.t = dia(o.ejecutada_utc); });
+  f.busca = Object.fromEntries(IDS.map(m => [m, new Map(f.velas[m].map((v, i) => [v[0], i]))]));
+}
+const F = () => D[est.modo];
+const hoyK = () => est.modo === "directo" ? F().dias.length - 1 : Math.floor(est.k);
+const hoyT = () => { const f = F(), k = hoyK(); return k >= 0 ? f.dias[k] : f.velas.BTCEUR.at(-1)[0]; };
+
+function ultimaVela(m, t) { const f = F(); for (let x = t; x > t - 12; x--) if (f.busca[m].has(x)) return f.busca[m].get(x); return f.velas[m].length - 1; }
+
+/* Unidades y precio medio de cada mercado hasta un día */
+function libro(t) {
+  const p = Object.fromEntries(IDS.map(m => [m, { u: 0, medio: 0, hecho: 0 }]));
+  for (const o of F().ops) {
+    if (o.t > t) break;
+    const x = p[o.mercado], antes = x.u, luego = antes + o.unidades;
+    x.hecho -= o.comision;
+    if (antes * o.unidades < 0) x.hecho += Math.min(Math.abs(o.unidades), Math.abs(antes)) * Math.sign(antes) * (o.precio - x.medio);
+    if (Math.abs(luego) < 1e-9) { x.u = 0; x.medio = 0; continue; }
+    if (antes * luego <= 0) x.medio = o.precio; else if (Math.abs(luego) > Math.abs(antes)) x.medio = (antes * x.medio + o.unidades * o.precio) / luego;
+    x.u = luego;
+  }
+  return p;
+}
+
+/* ---------- la pantalla ---------- */
+const tubo = $("tubo"), ctx = tubo.getContext("2d");
+let caja = null;
+function rejilla(w, h, a) {
+  ctx.fillStyle = css("--pantalla"); ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = css("--rejilla"); ctx.lineWidth = 1; ctx.beginPath();
+  for (let i = 0; i <= 10; i++) { const x = Math.round(a.x + a.w * i / 10) + .5; ctx.moveTo(x, a.y); ctx.lineTo(x, a.y + a.h); }
+  for (let i = 0; i <= 8; i++) { const y = Math.round(a.y + a.h * i / 8) + .5; ctx.moveTo(a.x, y); ctx.lineTo(a.x + a.w, y); }
+  const cx = a.x + a.w / 2, cy = a.y + a.h / 2;                         // las marcas finas del centro, como en un osciloscopio
+  for (let i = 0; i <= 50; i++) { const x = a.x + a.w * i / 50; ctx.moveTo(x, cy - 3); ctx.lineTo(x, cy + 3); }
+  for (let i = 0; i <= 40; i++) { const y = a.y + a.h * i / 40; ctx.moveTo(cx - 3, y); ctx.lineTo(cx + 3, y); }
+  ctx.stroke();
+}
+function eje(a, lo, hi, d, sufijo = "") {
+  ctx.fillStyle = css("--traza-2"); ctx.font = `13px ${css("--letra")}`; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  for (let i = 1; i < 8; i += 2) ctx.fillText(num(hi - (hi - lo) * i / 8, d) + sufijo, a.x + a.w + 6, a.y + a.h * i / 8);
+}
+function meses(a, ts, X) {
+  ctx.fillStyle = css("--traza-2"); ctx.textAlign = "center"; ctx.textBaseline = "top"; let ultimo = -99, mes = null;
+  ts.forEach((t, i) => { const f = new Date(t * 864e5), m = f.getUTCMonth(); if (m !== mes) { const x = X(i); if (mes !== null && x - ultimo > 62 && x < a.x + a.w - 18) {
+    ctx.fillText(f.toLocaleDateString("es-ES", { month: "short", timeZone: "UTC" }) + (m === 0 ? " " + f.getUTCFullYear() : ""), x, a.y + a.h + 6); ultimo = x; } mes = m; } });
+}
+function linea(pts, color, ancho) { ctx.strokeStyle = color; ctx.lineWidth = ancho; ctx.lineJoin = "round"; ctx.beginPath(); let en = false;
+  for (const p of pts) { if (!p) { en = false; continue; } en ? ctx.lineTo(...p) : ctx.moveTo(...p); en = true; } ctx.stroke(); }
+
+function pintar() {
+  const r = devicePixelRatio || 1, w = tubo.clientWidth, h = tubo.clientHeight;
+  if (tubo.width !== Math.round(w * r) || tubo.height !== Math.round(h * r)) { tubo.width = Math.round(w * r); tubo.height = Math.round(h * r); }
+  ctx.setTransform(r, 0, 0, r, 0, 0);
+  const a = { x: 12, y: 66, w: w - 12 - (est.canal === "EURUSD" ? 58 : 66), h: h - 66 - 30 };
+  rejilla(w, h, a);
+  est.canal === "cuenta" ? pintarCuenta(a) : pintarVelas(a, est.canal);
+}
+
+function pintarCuenta(a) {
+  const f = F(), k = hoyK(), ts = f.dias.slice(0, k + 1), y0 = f.capital.slice(0, k + 1), n = Math.max(ts.length, 45);
+  let lo = Math.min(1000, ...y0), hi = Math.max(1000, ...y0); const aire = Math.max((hi - lo) * .12, 6); lo -= aire; hi += aire;
+  const X = i => a.x + a.w * i / (n - 1), Y = v => a.y + a.h * (hi - v) / (hi - lo);
+  eje(a, lo, hi, 0, " €"); if (ts.length > 2) meses(a, ts, X);
+  ctx.setLineDash([5, 5]); linea([[a.x, Y(1000)], [a.x + a.w, Y(1000)]], css("--traza-2"), 1); ctx.setLineDash([]);
+  const pts = y0.map((v, i) => [X(i), Y(v)]);
+  if (pts.length > 1) { ctx.fillStyle = "rgba(230,241,240,.09)"; ctx.beginPath(); ctx.moveTo(pts[0][0], Y(1000)); pts.forEach(p => ctx.lineTo(...p)); ctx.lineTo(pts.at(-1)[0], Y(1000)); ctx.fill(); }
+  linea(pts, css("--traza"), 2.2);
+  f.ops.forEach(o => { const i = o.t - f.dias[0]; if (i >= 0 && i <= k) { ctx.fillStyle = { NDX: "#7fb0ff", EURUSD: "#4fd8c0", BTCEUR: "#ff9c66" }[o.mercado]; ctx.fillRect(X(i) - 1, a.y + a.h - 9, 2.5, 9); } });
+  if (pts.length) { ctx.fillStyle = css("--traza"); ctx.beginPath(); ctx.arc(...pts.at(-1), 4.5, 0, 7); ctx.fill(); }
+  caja = { a, n: ts.length, X, de: x => Math.round((x - a.x) / a.w * (n - 1)) };
+  let i = k; if (est.raton !== null && ts.length) { i = Math.min(Math.max(caja.de(est.raton), 0), ts.length - 1); linea([[X(i), a.y], [X(i), a.y + a.h]], css("--traza-2"), 1); }
+  $("lectura").innerHTML = ts.length ? `<b>${num(y0[i])} €</b> <span>${fecha(ts[i])}</span><br><span>Línea de puntos: los 1.000 € del principio</span>` : `<b>1.000,00 €</b><br><span style="white-space:normal">La línea empezará a dibujarse con el primer cierre</span>`;
+}
+
+function pintarVelas(a, m) {
+  const f = F(), fin = ultimaVela(m, hoyT()), cuantas = Math.max(Math.min(Math.floor(a.w / 6.2), 130), 46), ini = Math.max(0, fin - cuantas + 1), v = f.velas[m].slice(ini, fin + 1), dec = M[m].d;
+  const vivo = est.modo === "directo" && m === "BTCEUR" ? est.vivo : null;
+  let lo = Math.min(...v.map(x => x[3])), hi = Math.max(...v.map(x => x[2])); if (vivo) { lo = Math.min(lo, vivo); hi = Math.max(hi, vivo); }
+  v.forEach(x => [x[5], x[6]].forEach(y => { if (y && y > lo - (hi - lo) * .5 && y < hi + (hi - lo) * .5) { lo = Math.min(lo, y); hi = Math.max(hi, y); } }));
+  const aire = (hi - lo) * .07; lo -= aire; hi += aire;
+  const paso = a.w / (v.length + (vivo ? 2 : 1)), X = i => a.x + paso * (i + .8), Y = p => a.y + a.h * (hi - p) / (hi - lo), g = Math.max(paso * .62, 2);
+  eje(a, lo, hi, dec); meses(a, v.map(x => x[0]), X);
+  ctx.save(); ctx.beginPath(); ctx.rect(a.x, a.y, a.w, a.h); ctx.clip();
+  if (m === "EURUSD") linea(v.map((x, i) => [X(i), Y(x[4])]), css("--traza"), 2);                   // el BCE da un precio al día: no hay velas
+  else v.forEach((x, i) => { const sube = x[4] >= x[1], c = css(sube ? "--sube" : "--baja"), y1 = Y(Math.max(x[1], x[4])), y2 = Y(Math.min(x[1], x[4])); ctx.strokeStyle = ctx.fillStyle = c; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(X(i), Y(x[2])); ctx.lineTo(X(i), y1); ctx.moveTo(X(i), y2); ctx.lineTo(X(i), Y(x[3])); ctx.stroke();
+    sube ? ctx.strokeRect(X(i) - g / 2, y1, g, Math.max(y2 - y1, 1)) : ctx.fillRect(X(i) - g / 2, y1, g, Math.max(y2 - y1, 1.5)); });
+  linea(v.map((x, i) => x[6] ? [X(i), Y(x[6])] : null), css("--lenta"), 2); linea(v.map((x, i) => x[5] ? [X(i), Y(x[5])] : null), css("--rapida"), 2);
+  const t = hoyT();
+  f.ops.filter(o => o.mercado === m && o.t <= t).forEach(o => { let i = v.findIndex(x => x[0] >= o.t); if (i < 0 || o.t < v[0][0]) return; const compra = o.unidades > 0, x = X(i), y = compra ? Y(v[i][3]) + 9 : Y(v[i][2]) - 9, s = compra ? 1 : -1;
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = css("--pantalla"); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 7, y + 12 * s); ctx.lineTo(x + 7, y + 12 * s); ctx.closePath(); ctx.stroke(); ctx.fill(); });
+  if (vivo) { const y = Y(vivo); ctx.setLineDash([3, 4]); linea([[a.x, y], [a.x + a.w, y]], "#ff9c66", 1.4); ctx.setLineDash([]); ctx.fillStyle = "#ff9c66"; ctx.beginPath(); ctx.arc(X(v.length), y, 5, 0, 7); ctx.fill(); }
+  ctx.restore();
+  caja = { a, n: v.length, X, de: x => Math.round((x - a.x) / paso - .8) };
+  let i = v.length - 1; if (est.raton !== null) { i = Math.min(Math.max(caja.de(est.raton), 0), v.length - 1); linea([[X(i), a.y], [X(i), a.y + a.h]], css("--traza-2"), 1); }
+  const x = v[i], ahora = vivo && est.raton === null;
+  $("lectura").innerHTML = (ahora ? `<b>${num(vivo, 0)} €</b> <span>ahora mismo, en Kraken</span>` : `<b>${num(x[4], dec)}</b> <span>${fecha(x[0])}</span>`) + (m === "EURUSD" || ahora ? "" : `<span>máx. ${num(x[2], dec)}</span><span>mín. ${num(x[3], dec)}</span>`) +
+    `<br><span><i style="background:${css("--rapida")}"></i>Media de 50</span><span><i style="background:${css("--lenta")}"></i>Media de 200</span>${m === "EURUSD" ? "" : "<span>Hueca: sube. Rellena: baja</span>"}`;
+}
+
+/* ---------- textos ---------- */
+function estado(m, parte) { return parte > .001 ? "Comprado" : parte < -.001 ? "Apuesta a que baja" : "Fuera"; }
+function frase(o) {
+  const n = M[o.mercado].n, e = `${num(Math.abs(o.euros), 0)} €`, p = num(o.precio, M[o.mercado].d), despues = o.despues;
+  let que = o.unidades > 0 ? `Compra ${e} de ${n} a ${p}` : `Vende ${e} de ${n} a ${p}`, por = "";
+  if (o.motivo === "señal") por = despues > .001 ? "La media de 50 ha superado a la de 200." : despues < -.001 ? "La media de 50 está por debajo de la de 200: apuesta a que baja." : "La media de 50 ha caído por debajo de la de 200: se sale.";
+  else if (o.motivo === "ajuste") por = Math.abs(despues) > Math.abs(o.antes) ? "Está más tranquilo o le tocaba más: pone algo más." : "Se mueve más o había crecido: quita un poco.";
+  else if (o.motivo === "freno") por = "Ha saltado el freno de emergencia.";
+  return [que, por];
+}
+function textos() {
+  const f = F(), k = hoyK(), t = hoyT(), cap = k >= 0 ? f.capital[k] : 1000, ayer = k > 0 ? f.capital[k - 1] : 1000, tot = 100 * (cap / 1000 - 1), hoy = 100 * (cap / ayer - 1);
+  const rep = est.modo === "repeticion";
+  $("titulo").textContent = rep ? `Así estaba tu robot el ${fecha(t, true)}` : k >= 0 ? `Tu robot tenía al cerrar el ${fecha(t, true)}` : "Tu robot empieza con";
+  $("cifra").innerHTML = `${num(cap)} <small>€</small>`;
+  $("cambio").innerHTML = k >= 0 ? `<span class="${clase(hoy)}">${signo(hoy)} %</span> ese día, <span class="${clase(tot)}">${signo(tot, 1)} %</span> desde el principio` : f.decisiones.length ? "Ya ha tomado su primera decisión. Las órdenes se ejecutan en cuanto haya un precio nuevo." : "Decidirá por primera vez la próxima mañana que enciendas el ordenador.";
+  const p = libro(t), partes = {}; let ocupado = 0;
+  IDS.forEach(m => { const x = f.velas[m][ultimaVela(m, t)], pr = est.modo === "directo" && f.precios ? f.precios[m] : x[4]; p[m].valor = p[m].u * pr; p[m].gana = p[m].u * (pr - p[m].medio); partes[m] = p[m].valor / cap; ocupado += Math.abs(p[m].valor); });
+  $("barra").innerHTML = IDS.map(m => `<div class="${partes[m] < 0 ? "corto" : ""}" style="width:${100 * Math.abs(partes[m])}%;background-color:var(${M[m].c})"></div>`).join("");
+  $("posiciones").innerHTML = IDS.map(m => { const e = f.pendientes && f.pendientes[m]; return `<tr><td><span class="punto" style="--c:var(${M[m].c})"></span>${M[m].n}<small>${estado(m, partes[m])}${e !== undefined && !rep ? `. Orden: ${ordenTexto(m, e, cap)}` : ""}</small></td>
+    <td>${num(Math.abs(p[m].valor), 0)} €<small>${num(100 * Math.abs(partes[m]), 0)} %</small></td><td class="${clase(p[m].gana)}">${p[m].u ? signo(p[m].gana) + " €" : "–"}</td></tr>`; }).join("") +
+    `<tr><td><span class="punto" style="--c:var(--guardado)"></span>Guardado<small>No hay señal o ha llegado a su máximo</small></td><td>${num(cap - ocupado, 0)} €<small>${num(100 * (1 - ocupado / cap), 0)} %</small></td><td>–</td></tr>`;
+  document.querySelectorAll(".canal em").forEach(e => { const m = e.dataset.m; e.textContent = m === "cuenta" ? `${signo(tot, 1)} %` : estado(m, partes[m]); });
+  const filas = f.ops.filter(o => o.t <= t).slice(-25).reverse().map(o => { const [q, x] = frase(o); return `<li><time>${fecha(o.t)}${rep ? "" : ", " + new Date(o.ejecutada_utc + "Z").toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}</time><p>${q}</p><p>${x}</p></li>`; });
+  if (!rep && f.decisiones.length) { const u = f.decisiones.at(-1).decidida_utc.slice(0, 10); f.decisiones.filter(d => d.decidida_utc.startsWith(u)).reverse().forEach(d => filas.unshift(`<li><time>${new Date(d.decidida_utc + "Z").toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</time><p>${decisionTexto(d)}</p></li>`)); }
+  $("diario").innerHTML = filas.join("") || `<li><p>${rep ? "Todavía no ha comprado nada. Dale a Reproducir." : "Aquí irán apareciendo sus decisiones, sus compras y sus ventas."}</p></li>`;
+}
+function ordenTexto(m, parte, cap) { return Math.abs(parte) < .001 ? "venderlo todo" : `${parte < 0 ? "apostar a que baja con" : "tener"} ${num(Math.abs(parte) * cap, 0)} €`; }
+function decisionTexto(d) { const n = M[d.mercado].n; if (d.accion === "nada") return `${n}: no toca nada. ${d.opinion ? "Sigue como estaba." : "La tendencia no acompaña y se queda fuera."}`;
+  return `${n}: ${d.parte_deseada > 0 ? "quiere comprar hasta" : d.parte_deseada < 0 ? "quiere apostar a que baja con" : "quiere vender y salir, hasta"} el ${num(100 * Math.abs(d.parte_deseada), 0)} % de la cuenta.`; }
+
+function medidor() {
+  const r = D.directo.medidor, niveles = ["tranquilo", "normal", "agitado", "muy agitado"]; $("medidor").hidden = est.modo !== "directo" || !r.length;
+  $("riesgos").innerHTML = r.map(x => { const k = niveles.indexOf(x.nivel); return `<div class="riesgo"><p><strong>${M[x.activo].n}</strong>: mercado ${x.nivel}</p><div class="escala" aria-hidden="true">${niveles.map((_, i) => `<span class="${i <= k ? "si" : ""}"></span>`).join("")}</div>
+    <p>Lo normal es que se mueva ±${num(x.mueve, x.activo === "EURUSD" ? 2 : 1)} %. Solo 1 de cada 20 días cae más de un ${num(-x.aviso, x.activo === "EURUSD" ? 2 : 1)} %.</p></div>`; }).join("");
+}
+
+/* ---------- mandos ---------- */
+function todo() {
+  document.querySelectorAll("[data-modo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.modo === est.modo));
+  document.querySelectorAll(".canal").forEach(b => b.setAttribute("aria-pressed", b.dataset.canal === est.canal));
+  const rep = est.modo === "repeticion"; $("mandos").hidden = !rep; $("marcha").textContent = est.marcha ? "Parar" : est.k >= (D.repeticion?.dias.length ?? 1) - 1 ? "Otra vez" : "Reproducir"; $("dia").value = Math.floor(est.k);
+  const a = D.directo.avisos; $("avisos").hidden = rep || !a.length; $("avisos").innerHTML = a.map(x => `<p>${x}</p>`).join("");
+  $("nota").textContent = rep ? D.repeticion.nota : `Actualizado el ${D.directo.actualizado}. Los precios son reales y el dinero no. Nada de esto es una recomendación de inversión.`;
+  textos(); medidor(); pintar();
+}
+$("canales").innerHTML = [["cuenta", "Tu cuenta", "--tinta-2"], ...IDS.map(m => [m, M[m].n, M[m].c])].map(([id, n, c]) => `<button type="button" class="canal" data-canal="${id}" style="--c:var(${c})"><span class="toma"></span><strong>${n}</strong><em data-m="${id}"></em></button>`).join("");
+document.querySelectorAll("[data-modo]").forEach(b => { b.hidden = !D[b.dataset.modo]; b.onclick = () => { est.modo = b.dataset.modo; est.marcha = false; todo(); }; });
+document.querySelectorAll(".canal").forEach(b => b.onclick = () => { est.canal = b.dataset.canal; todo(); });
+document.querySelectorAll("[name=v]").forEach(b => b.onchange = () => { est.vel = +b.value; });
+$("dia").oninput = e => { est.k = +e.target.value; est.marcha = false; todo(); };
+let antes = 0;
+function correr(t) {
+  if (!est.marcha) return; const fin = D.repeticion.dias.length - 1, viejo = Math.floor(est.k);
+  est.k = Math.min(fin, est.k + est.vel * Math.min((t - antes) / 1000, .1)); antes = t; if (est.k >= fin) est.marcha = false;
+  if (Math.floor(est.k) !== viejo || !est.marcha) todo(); requestAnimationFrame(correr);
+}
+function arrancar() { if (est.k >= D.repeticion.dias.length - 1) est.k = 0; est.marcha = true; antes = performance.now(); todo(); requestAnimationFrame(correr); }
+$("marcha").onclick = () => { if (est.marcha) { est.marcha = false; todo(); } else arrancar(); };
+tubo.addEventListener("pointermove", e => { est.raton = e.offsetX; pintar(); }); tubo.addEventListener("pointerdown", e => { est.raton = e.offsetX; pintar(); }); tubo.addEventListener("pointerleave", () => { est.raton = null; pintar(); });
+new ResizeObserver(() => pintar()).observe(tubo);
+
+/* Precio de Bitcoin en vivo. Si no hay conexión, simplemente no aparece */
+function enVivo() {
+  try { const w = new WebSocket("wss://ws.kraken.com/v2"); w.onopen = () => w.send(JSON.stringify({ method: "subscribe", params: { channel: "ticker", symbol: ["BTC/EUR"] } }));
+    w.onmessage = e => { const m = JSON.parse(e.data); if (m.channel === "ticker") { est.vivo = +m.data[0].last; if (est.modo === "directo" && est.canal === "BTCEUR") pintar(); } };
+    w.onclose = () => { est.vivo = null; setTimeout(enVivo, 30000); }; } catch { /* sin conexión */ }
+}
+if (D.repeticion) $("dia").max = D.repeticion.dias.length - 1;
+if (!D.directo.dias.length && !D.directo.decisiones.length && D.repeticion) { est.modo = "repeticion"; todo(); if (quieto) { est.k = D.repeticion.dias.length - 1; todo(); } else setTimeout(arrancar, 900); } else todo();
+enVivo();
+</script>
+</body>
+</html>

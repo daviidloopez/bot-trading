@@ -21,13 +21,29 @@ Y para que decida solo cada mañana en Windows:
 
 Lo intenta cada hora entre las 08:45 y las 14:45. Solo hace falta tener el ordenador encendido y la sesión iniciada en algún momento.
 
+## Verlo como en un bróker
+
+```powershell
+python -m src.panel --repeticion
+.\scripts\acceso_directo.ps1
+```
+
+Lo primero graba una repetición de 2023 y 2024 (tarda cerca de un minuto) y crea `panel.html`. Lo segundo pone un acceso directo, "Mi robot", en el escritorio. El robot rehace el panel cada mañana.
+
+![El panel, con la repetición de 2023 y 2024](../informes/graficos/panel.png)
+
+- **En directo:** la cuenta, las posiciones, el diario y el medidor de riesgo. El precio de Bitcoin se mueve en vivo (Kraken).
+- **Repetición:** lo que habría hecho cada mañana de 2023 y 2024, a cámara rápida.
+- Los gráficos en directo enseñan solo los últimos 90 días, para no destapar el periodo de test.
+
 ## Los archivos
 
 Se crean en `seguimiento/robot/` y se quedan en tu ordenador.
 
 | Archivo | Qué es |
 |---|---|
-| `hoy.md` | El resumen para leer |
+| `panel.html` | El panel. Se abre con doble clic |
+| `hoy.md` | El mismo resumen, en texto |
 | `decisiones.csv` | Qué decidió cada día en cada mercado, y a qué hora |
 | `operaciones.csv` | Qué compró y vendió, a qué precio y con qué comisión |
 | `cuenta.csv` | Cuánto dinero ficticio había al cerrar cada día |

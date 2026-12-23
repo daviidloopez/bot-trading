@@ -333,6 +333,11 @@ def ejecutar() -> int:
     libro.estado["repetir"] = bool(faltan) or any(libro.estado["vela"][n] < str(ayer.date()) for n in ACTIVOS if n == "BTCEUR" or ayer.day_of_week < 5)
     libro.guardar()
     escribir_hoy(libro, w, faltan + avisos, ahora)
+    try:                                                 # el panel es solo para mirar: si falla, el robot sigue
+        from src import panel
+        panel.escribir(carpeta, d.velas, faltan + avisos)
+    except Exception:                                    # noqa: BLE001
+        log.exception("No se ha podido rehacer el panel")
     log.info("Cuenta %.2f | pendientes %s | avisos %s", w.capital, {n: round(p["fraccion"], 3) for n, p in libro.estado["pendientes"].items()}, faltan + avisos)
     return 1 if faltan or avisos else 0
 

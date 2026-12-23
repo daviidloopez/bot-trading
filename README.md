@@ -10,7 +10,7 @@
 - **Probar tu propia estrategia** con costes realistas y ver si se distingue de la suerte.
 - **Repetir los experimentos**: 43 estrategias clásicas, predicción de volatilidad, tendencia en 26 mercados y un modelo de IA.
 - **Simular un robot día a día**, con límites de pérdida, tamaño según el riesgo y compra a la apertura siguiente.
-- **Poner un robot en marcha con dinero ficticio**, sin bróker ni claves ([cómo](seguimiento/ROBOT.md)).
+- **Poner un robot en marcha con dinero ficticio**, sin bróker ni claves, y verlo en un panel ([cómo](seguimiento/ROBOT.md)).
 - **Medir el riesgo cada día** de EURUSD, Bitcoin y Nasdaq 100, sin operar.
 
 ## Empezar

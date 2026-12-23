@@ -31,7 +31,8 @@ def cargar_todo():
     return letras, euribor, velas, data.cargar_horarias().open
 
 
-def ensayar(caso: str) -> tuple[str, pd.DataFrame, int]:
+def vivir(caso: str) -> dict:
+    """El robot, día a día. Devuelve su cuenta, sus operaciones y la comparación con el simulador."""
     hora, apagado = CASOS[caso]
     letras, euribor, velas, horas = cargar_todo()
     rng, carpeta = np.random.default_rng(0), Path(tempfile.mkdtemp())
@@ -54,9 +55,15 @@ def ensayar(caso: str) -> tuple[str, pd.DataFrame, int]:
         ahora = (hoy + timedelta(hours=hora)).to_pydatetime()
         robot.paso(ver(hoy), ahora, carpeta)
     t = robot.comparar(ver(FIN), carpeta)
-    n = len(robot.Libro(carpeta).leer("operaciones"))
+    libro = robot.Libro(carpeta)
+    sal = {"comparacion": t, "cuenta": libro.leer("cuenta"), "operaciones": libro.leer("operaciones")}
     shutil.rmtree(carpeta)
-    return caso, t, n
+    return sal
+
+
+def ensayar(caso: str) -> tuple[str, pd.DataFrame, int]:
+    x = vivir(caso)
+    return caso, x["comparacion"], len(x["operaciones"])
 
 
 if __name__ == "__main__":

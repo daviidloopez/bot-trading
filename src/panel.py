@@ -73,7 +73,9 @@ def escribir(carpeta: Path = CARPETA, precios: dict[str, pd.DataFrame] | None = 
     datos = {"directo": directo, "repeticion": json.loads(rep.read_text(encoding="utf-8")) if rep.exists() else None}
     texto = json.dumps(datos, ensure_ascii=False, separators=(",", ":"), default=float).replace("NaN", "null").replace("</", "<\\/")
     ruta = carpeta / "panel.html"
-    ruta.write_text(PLANTILLA.read_text(encoding="utf-8").replace("/*DATOS*/null", texto, 1), encoding="utf-8")
+    nuevo = carpeta / "panel.nuevo"                       # con un cambio de nombre: si está abierto, nunca se lee a medias
+    nuevo.write_text(PLANTILLA.read_text(encoding="utf-8").replace("/*DATOS*/null", texto, 1), encoding="utf-8")
+    nuevo.replace(ruta)
     return ruta
 
 
@@ -87,8 +89,7 @@ def grabar_repeticion(carpeta: Path = CARPETA) -> Path:
     cuenta, ops, (*_, precios, _) = libro["cuenta"], libro["operaciones"], ensayo.cargar_todo()
     ndx = precios["NDX"].close[ensayo.INICIO:ensayo.FIN]
     sube = 100 * (ndx.iloc[-1] / precios["NDX"].close[:ensayo.INICIO].iloc[-2] - 1)
-    nota = (f"Esto no pasó de verdad: es lo que habría hecho el robot encendiéndolo cada mañana de 2023 y 2024, con precios reales y comisiones. Fueron dos años muy buenos para la bolsa: "
-            f"el Nasdaq, comprado y sin tocar, subió un {sube:.0f} %. Que aquí gane no demuestra nada.")
+    nota = f"Simulación con precios reales y comisiones. El Nasdaq, comprado y sin tocar, subió un {sube:.0f} %: que aquí gane no demuestra nada."
     desde = ensayo.INICIO - pd.Timedelta(days=190)
     rep = serie(cuenta) | {"velas": {n: velas(x, desde=desde) for n, x in precios.items()}, "ops": operaciones(ops), "nota": nota}
     ruta = Path(carpeta) / "repeticion.json"

@@ -32,7 +32,8 @@ Lo primero graba una repetición de 2023 y 2024 (tarda cerca de un minuto) y cre
 
 ![El panel, con la repetición de 2023 y 2024](../informes/graficos/panel.png)
 
-- **En directo:** la cuenta, las posiciones, el diario y el medidor de riesgo. El precio de Bitcoin se mueve en vivo (Kraken).
+- **Todo en una pantalla,** sin bajar, en el ordenador y en el móvil. Cada mercado de la lista se ve en el gráfico al tocarlo.
+- **En directo:** la cuenta, las posiciones, el diario, el medidor de riesgo y el horario del día. El precio de Bitcoin se mueve en vivo (Kraken); los demás se actualizan cada mañana.
 - **Repetición:** lo que habría hecho cada mañana de 2023 y 2024, a cámara rápida.
 - Los gráficos en directo enseñan solo los últimos 90 días, para no destapar el periodo de test.
 

@@ -1,6 +1,7 @@
 """Pruebas del panel: que lo que enseña sea lo que hay en los registros."""
 import json
 import re
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
@@ -54,3 +55,9 @@ def test_si_falta_un_mercado_usa_las_velas_de_ayer(tmp_path, precios):
     panel.escribir(tmp_path, precios)
     d = leer(panel.escribir(tmp_path, {"NDX": precios["NDX"].iloc[:-1]}))["directo"]["velas"]
     assert set(d) == set(robot.ACTIVOS) and d["NDX"][-1][0] == d["BTCEUR"][-1][0] - 1
+
+
+@pytest.mark.parametrize("mercado, zona", [("NDX", "America/New_York"), ("EURUSD", "Europe/Berlin")])
+def test_el_horario_que_enseña_es_el_del_robot(mercado, zona):
+    x = robot.instante(mercado, pd.Timestamp("2026-12-24", tz="UTC")).astimezone(ZoneInfo(zona))
+    assert f'enZona(d, {x.hour}, {x.minute}, "{zona}")' in panel.PLANTILLA.read_text(encoding="utf-8")

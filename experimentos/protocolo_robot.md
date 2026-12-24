@@ -76,7 +76,9 @@ Solo robustez. Las reglas, los precios y los límites no cambian.
 - **Apagones.** Si el ordenador se apaga justo mientras guarda, al repetir el día no se apunta nada dos veces.
 - **Avisos.** Si el robot no puede decidir, o lleva dos días o más sin hacerlo, se ve en el panel.
 
-## Adenda 3 (24-12-2026, antes de la primera decisión)
+## Adenda 3 (24-12-2026, cinco minutos después de la primera decisión)
 
+- **Corrección.** Esta adenda decía "antes de la primera decisión". No era cierto: el robot decidió a las 12:05, y esto se guardó a las 12:10. No cambia ninguna regla ni aquella decisión, solo
+  cuántas veces lo intenta cada día. Las adendas 1 y 2 sí son anteriores.
 - **Más intentos al día.** Antes probaba cada hora de 08:45 a 14:45; ahora, hasta las 22:45. Sigue habiendo una sola decisión al día, y la orden se hace al primer precio posterior.
   Motivo: el 24-12 el ordenador estaba suspendido a las 08:45, y el día anterior una tarea lanzada a las 17:32, fuera de su horario, no terminó.

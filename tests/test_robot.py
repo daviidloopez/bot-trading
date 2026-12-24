@@ -9,7 +9,8 @@ import pytest
 from src import robot
 from src.backtest_vec import construir_mercado
 from src.engine import AnalistaDeTabla
-from src.engine.cartera import simular_cartera
+from src.engine.cartera import JefeDeCartera, simular_cartera
+from src.medidor import previsto_al_cerrar
 from src.strategies.cruce_medias import cruce_medias
 
 INICIO = pd.Timestamp("2022-01-04", tz="UTC")          # martes: el día antes hay precio nuevo en los tres mercados
@@ -38,7 +39,7 @@ def dia(mundo, ahora, precio_btc=lambda m: None, retraso=None):
     v = {n: x[x.index < hoy - timedelta(days=(retraso or {}).get(n, 0))] for n, x in velas.items()}
     fechas = pd.date_range(robot.fecha("2020-06-01"), hoy)
     from src.engine.cartera import interes_euros
-    return robot.Dia({n: construir_mercado(n, x.close, letras, euribor) for n, x in v.items()}, v, interes_euros(fechas, euribor), precio_btc)
+    return robot.Dia({n: construir_mercado(n, x.close, letras, euribor) for n, x in v.items()}, v, interes_euros(fechas, euribor), precio_btc, {"NDX": previsto_al_cerrar("NDX", v["NDX"])})
 
 
 def vivir(mundo, carpeta, dias, hora=0, saltar=(), **kw):
@@ -58,7 +59,8 @@ def test_en_directo_igual_que_el_simulador(mundo, tmp_path):
         pos = cruce_medias(m.cierre, 50, 200)
         entrada[n] = (m, AnalistaDeTabla(pos if n == "EURUSD" else pos.clip(lower=0)), velas[n])
     d = dia(mundo, INICIO + timedelta(days=200))
-    s = simular_cartera(entrada, caja=d.caja, desde=INICIO)
+    bueno = previsto_al_cerrar("NDX", velas["NDX"]).reindex(mercados["NDX"].cierre.index)
+    s = simular_cartera(entrada, JefeDeCartera(medidores={"NDX": bueno}), caja=d.caja, desde=INICIO)
     cuenta = libro.leer("cuenta").set_index("fecha").capital
     esperado = s.diario.capital.iloc[:len(cuenta)]
     assert len(cuenta) == 169 and list(cuenta.index) == [str(x.date()) for x in esperado.index]
@@ -164,6 +166,45 @@ def test_horarios():
     invierno, verano = pd.Timestamp("2026-12-24", tz="UTC"), pd.Timestamp("2026-07-01", tz="UTC")
     assert robot.instante("NDX", invierno).hour == 14 and robot.instante("NDX", verano).hour == 13
     assert robot.instante("EURUSD", invierno).hour == 13 and robot.instante("EURUSD", verano).hour == 12
+
+
+# ------------------------------------------------------------ el medidor bueno, en el Nasdaq
+def test_el_medidor_del_robot_es_el_del_medidor_diario(mundo):
+    """La tabla coincide con la predicción de cada mañana, y lo que esperaba un día no cambia al llegar los siguientes."""
+    from src import medidor, predictores as pr
+    velas = mundo[0]["NDX"]
+    p = json.loads((medidor.CARPETA / "parametros.json").read_text(encoding="utf-8"))["NDX"]
+    tabla = previsto_al_cerrar("NDX", velas)
+    for k in (400, 450, len(velas)):
+        d, fechas = pr.montar_datos("NDX", velas.iloc[:k])
+        assert tabla[fechas[-1]] == pytest.approx(medidor.predecir_siguiente(d, p)[1], rel=1e-12)
+
+
+def test_reparte_con_el_medidor_bueno_solo_en_el_nasdaq(mundo, tmp_path):
+    libro = vivir(mundo, tmp_path, 40)
+    velas, (raiz, raiz_btc) = mundo[0], (252 ** 0.5, 365 ** 0.5)
+    from src.engine.piezas import medidor_simple
+    hasta = {n: robot.fecha(libro.estado["decidido"][n]) for n in robot.ACTIVOS}
+    assert libro.estado["mueve"]["NDX"] / raiz == pytest.approx(previsto_al_cerrar("NDX", velas["NDX"])[hasta["NDX"]])
+    for n, r in (("EURUSD", raiz), ("BTCEUR", raiz_btc)):
+        assert libro.estado["mueve"][n] / r == pytest.approx(medidor_simple(velas[n].close[:hasta[n]]))
+    ultima = libro.leer("decisiones").query("mercado == 'NDX'").iloc[-1]
+    assert ultima.movimiento_pct == pytest.approx(libro.estado["mueve"]["NDX"] / raiz, abs=1e-4)
+
+
+@pytest.mark.parametrize("fallo", ["no está", "vacío", "atrasado"])
+def test_sin_medidor_no_usa_otro_a_escondidas(mundo, tmp_path, fallo):
+    vivir(mundo, tmp_path, 30)
+    ahora = (INICIO + timedelta(days=30)).to_pydatetime()
+    d = dia(mundo, ahora)
+    tabla = d.medidores.pop("NDX")
+    if fallo != "no está":
+        d.medidores["NDX"] = tabla * np.nan if fallo == "vacío" else tabla.iloc[:-1]
+    antes = robot.Libro(tmp_path)
+    libro, _, avisos = robot.paso(d, ahora, tmp_path)
+    assert len(avisos) == 1 and "Nasdaq 100: hoy no decide (falta su medidor de riesgo)" in avisos[0]
+    assert libro.estado["decidido"]["NDX"] == antes.estado["decidido"]["NDX"] and libro.estado["mueve"]["NDX"] == antes.estado["mueve"]["NDX"]
+    assert libro.estado["decidido"]["BTCEUR"] > antes.estado["decidido"]["BTCEUR"]
 
 
 # ------------------------------------------------------------ fallos de red y apagones

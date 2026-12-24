@@ -82,3 +82,15 @@ Solo robustez. Las reglas, los precios y los límites no cambian.
   cuántas veces lo intenta cada día. Las adendas 1 y 2 sí son anteriores.
 - **Más intentos al día.** Antes probaba cada hora de 08:45 a 14:45; ahora, hasta las 22:45. Sigue habiendo una sola decisión al día, y la orden se hace al primer precio posterior.
   Motivo: el 24-12 el ordenador estaba suspendido a las 08:45, y el día anterior una tarea lanzada a las 17:32, fuera de su horario, no terminó.
+
+## Adenda 4 (24-12-2026): cuenta 2, con el medidor bueno en el Nasdaq
+
+> Escrita y guardada en Git **antes** de la primera decisión de la cuenta 2.
+
+- **Qué cambia.** Una sola regla: la parte del Nasdaq se calcula con el medidor bueno (Combinación, con los parámetros congelados a 2024 de `seguimiento/parametros.json`). EURUSD y Bitcoin siguen
+  con el sencillo. Todo lo demás queda igual.
+- **Por qué.** Aprobó en la [ronda 10](protocolo_ronda10.md): en seis bolsas, el riesgo es un 11 % más estable. **No se espera que gane más.** Lo ha decidido David.
+- **Cuenta nueva.** Como mandan las reglas, se empieza otra vez con 1.000 €. La cuenta 1 se cierra tras su única decisión (24-12, 12:05), sin haber llegado a comprar nada, y sus archivos se conservan.
+- **Freno nuevo.** Si el medidor bueno no se puede calcular, el robot no decide en Nasdaq y avisa. Nunca usa el sencillo en su lugar.
+- **Ensayo con 2023 y 2024:** encendido a medianoche, coincide con el simulador al céntimo. Por las mañanas, la diferencia en 8 semanas es menor del 0,35 % el 95 % de las veces.
+- **Revisiones:** las mismas fechas y los mismos límites, contados desde el 24-12-2026.

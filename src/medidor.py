@@ -48,15 +48,28 @@ def congelar() -> dict:
     return sal
 
 
-def predecir_siguiente(d: pr.Datos, p: dict) -> tuple[float, float]:
-    """Volatilidad (en %) esperada para la sesión que sigue al último dato: (EMA 0,94, Combinación)."""
+def _con_un_dia_mas(d: pr.Datos, p: dict) -> tuple[pr.Datos, np.ndarray]:
+    """Lo que esperaba la Combinación (en %) para cada día y, en la última posición, para la sesión que viene."""
     # Se añade una fila vacía: el filtro da en ella lo predicho con todo lo anterior
     x = pr.Datos(np.append(d.r, 0.0), np.append(d.anios, d.anios[-1]), d.ventanas,
                  None if d.fina is None else np.append(d.fina, 0.0))
     m = p["modelos"]
-    partes = [pr.EMA().predecir(x, m["EMA ajustada"][0], 1)[-1], pr.GARCH(True).predecir(x, m["GJR-GARCH"], 1)[-1],
-              pr.HAR(d.fina is not None).predecir(x, np.array(m["HAR"]), 1)[-1]]
-    return float(np.sqrt(pr.EMA(0.94).predecir(x, 0.94, 1)[-1])), float(np.exp(np.mean(np.log(partes)) / 2))
+    partes = [pr.EMA().predecir(x, m["EMA ajustada"][0], 1), pr.GARCH(True).predecir(x, m["GJR-GARCH"], 1),
+              pr.HAR(d.fina is not None).predecir(x, np.array(m["HAR"]), 1)]
+    return x, np.exp(np.mean(np.log(partes), axis=0) / 2)
+
+
+def predecir_siguiente(d: pr.Datos, p: dict) -> tuple[float, float]:
+    """Volatilidad (en %) esperada para la sesión que sigue al último dato: (EMA 0,94, Combinación)."""
+    x, comb = _con_un_dia_mas(d, p)
+    return float(np.sqrt(pr.EMA(0.94).predecir(x, 0.94, 1)[-1])), float(comb[-1])
+
+
+def previsto_al_cerrar(activo: str, velas: pd.DataFrame, p: dict | None = None) -> pd.Series:
+    """Tabla para el robot: día -> movimiento típico (en %) que esperaba la Combinación, al cerrar ese día, para el siguiente."""
+    p = p or json.loads((CARPETA / "parametros.json").read_text(encoding="utf-8"))[activo]
+    d, fechas = pr.montar_datos(activo, velas)
+    return pd.Series(_con_un_dia_mas(d, p)[1][1:], index=fechas)
 
 
 # ------------------------------------------------------------ datos al día

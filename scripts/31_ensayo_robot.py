@@ -31,10 +31,16 @@ def cargar_todo():
     return letras, euribor, velas, data.cargar_horarias().open
 
 
+def medidor_del_nasdaq() -> pd.Series:
+    """Lo que esperaba el medidor bueno al cerrar cada día para el siguiente, con parámetros ajustados solo con años anteriores (ronda 2)."""
+    return np.sqrt(pd.read_parquet(data.LIMPIOS / "prediccion_NDX.parquet")["Combinación"]).shift(-1)
+
+
 def vivir(caso: str) -> dict:
     """El robot, día a día. Devuelve su cuenta, sus operaciones y la comparación con el simulador."""
     hora, apagado = CASOS[caso]
     letras, euribor, velas, horas = cargar_todo()
+    medidores = {"NDX": medidor_del_nasdaq()}
     rng, carpeta = np.random.default_rng(0), Path(tempfile.mkdtemp())
     fechas = pd.date_range(robot.fecha("2022-12-01"), FIN + timedelta(days=1))
     caja = interes_euros(fechas, euribor)
@@ -47,7 +53,7 @@ def vivir(caso: str) -> dict:
 
     def ver(hoy):
         v = {n: x[x.index < hoy] for n, x in velas.items()}
-        return robot.Dia({n: construir_mercado(n, x.close, letras, euribor) for n, x in v.items()}, v, caja, precio_btc)
+        return robot.Dia({n: construir_mercado(n, x.close, letras, euribor) for n, x in v.items()}, v, caja, precio_btc, medidores)
     dias = pd.date_range(INICIO, FIN)
     for k, hoy in enumerate(dias):
         if k and k < len(dias) - 1 and rng.random() < apagado:

@@ -27,14 +27,16 @@ class JefeDeCartera:
 
     tope: máximo del capital en un solo mercado. Lo que sobra se guarda; no pasa a los demás.
     por_riesgo: False reparte a partes iguales. Solo sirve para comparar.
+    medidores: mercados con un medidor propio -> tabla con lo que esperaba cada día, al cerrar, para la sesión siguiente (en %).
     """
 
     MARGEN = 0.01
 
-    def __init__(self, banda: float = 0.2, tope: float = 0.4, medidor=medidor_simple, por_riesgo: bool = True):
+    def __init__(self, banda: float = 0.2, tope: float = 0.4, medidor=medidor_simple, por_riesgo: bool = True,
+                 medidores: dict[str, pd.Series] | None = None):
         if banda < 0 or not 0 < tope <= 1:
             raise ValueError("Límites de riesgo sin sentido")
-        self.banda, self.tope, self.medidor, self.por_riesgo = banda, tope, medidor, por_riesgo
+        self.banda, self.tope, self.medidor, self.por_riesgo, self.medidores = banda, tope, medidor, por_riesgo, medidores or {}
         self.empezar({})
 
     def empezar(self, dias_anio: dict[str, int]):
@@ -42,7 +44,12 @@ class JefeDeCartera:
 
     def ver(self, nombre: str, historia: pd.Series):
         """Un mercado ha cerrado: se actualiza cuánto se mueve, en la misma escala anual para todos."""
-        mueve = self.medidor(historia) * np.sqrt(self.dias_anio[nombre])
+        if nombre in self.medidores:                          # si falta el día, da error: mejor parar que medir mal sin saberlo
+            mueve = float(self.medidores[nombre].loc[historia.index[-1]])
+            mueve = np.inf if np.isnan(mueve) else mueve      # todavía sin historia: no se invierte
+        else:
+            mueve = self.medidor(historia)
+        mueve *= np.sqrt(self.dias_anio[nombre])
         self._mueve[nombre] = mueve if self.por_riesgo or not np.isfinite(mueve) else 1.0
 
     def partes(self) -> dict[str, float]:

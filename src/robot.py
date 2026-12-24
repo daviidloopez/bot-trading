@@ -10,7 +10,7 @@ Cada orden se ejecuta al primer precio que exista DESPUÉS de haberla decidido.
 import json
 import logging
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -26,6 +26,7 @@ from src.strategies.cruce_medias import cruce_medias
 
 CARPETA = data.RAIZ / "seguimiento" / "robot"
 ACTIVOS = {"NDX": "Nasdaq 100", "EURUSD": "EURUSD", "BTCEUR": "Bitcoin en euros"}
+MEDIDOR_BUENO = {"NDX"}                # estos se reparten con la Combinación; los demás, con el medidor sencillo (ronda 10)
 CAPITAL, FRENO, DATO_VIEJO, SALTO, TIPO_VIEJO = 1000.0, 0.15, 5, 12.0, 30
 log = logging.getLogger("robot")
 
@@ -49,6 +50,7 @@ class Dia:
     velas: dict[str, pd.DataFrame]
     caja: pd.Series                                      # interés de cada día del dinero guardado
     precio_btc: object                                   # función: momento -> (instante, precio) de la primera hora posterior, o None
+    medidores: dict[str, pd.Series] = field(default_factory=dict)      # día -> movimiento esperado para el siguiente, en los de MEDIDOR_BUENO
 
 
 # ------------------------------------------------------------ cuándo se ejecuta una orden
@@ -169,18 +171,29 @@ def dato_sospechoso(cierre: pd.Series, ahora: datetime) -> str | None:
     return None
 
 
+def sin_medidor(n: str, d: Dia) -> str | None:
+    """El robot no cambia de medidor por su cuenta: si el que toca no está, ese mercado no decide."""
+    if n not in MEDIDOR_BUENO:
+        return None
+    ultimo = d.mercados[n].cierre.index[-1]
+    if n in d.medidores and ultimo in d.medidores[n].index and np.isfinite(x := d.medidores[n][ultimo]) and x > 0:
+        return None
+    return "falta su medidor de riesgo"
+
+
 def decidir(libro: Libro, w: Monedero, d: Dia, ahora: datetime) -> list[str]:
     """Una decisión por mercado con datos nuevos. Devuelve los avisos."""
     e, avisos = libro.estado, []
-    jefe = JefeDeCartera()
-    jefe.empezar({n: 365 if n == "BTCEUR" else 252 for n in ACTIVOS})
+    jefe = JefeDeCartera(medidores=d.medidores)
+    dias_anio = {n: 365 if n == "BTCEUR" else 252 for n in ACTIVOS}
+    jefe.empezar(dias_anio)
     jefe._opinion.update(e["opiniones"])
     jefe._mueve.update(e["mueve"])                       # si hoy falta un mercado, su parte sigue reservada
     malos = {}
     for n in ACTIVOS:
         if n not in d.mercados:
             malos[n] = "no hay datos"
-        elif aviso := dato_sospechoso(d.mercados[n].cierre, ahora):
+        elif aviso := dato_sospechoso(d.mercados[n].cierre, ahora) or sin_medidor(n, d):
             malos[n] = aviso
     for n, m in d.mercados.items():
         if n not in malos:
@@ -203,7 +216,7 @@ def decidir(libro: Libro, w: Monedero, d: Dia, ahora: datetime) -> list[str]:
             e["pendientes"][n] = {"fraccion": orden[0], "motivo": orden[1], "decidida": ahora.isoformat()}
         e["opiniones"][n], e["decidido"][n] = opinion, hasta
         libro.filas["decisiones"].append({"decidida_utc": ahora.isoformat()[:16], "mercado": n, "datos_hasta": hasta, "cierre": round(float(cierre.iloc[-1]), 5), "opinion": opinion,
-                                          "movimiento_pct": round(medidor_simple(cierre), 4), "parte_actual": round(actual, 5),
+                                          "movimiento_pct": round(float(jefe._mueve[n] / np.sqrt(dias_anio[n])), 4), "parte_actual": round(actual, 5),
                                           "parte_deseada": round(orden[0], 5) if orden else round(actual, 5), "accion": orden[1] if orden else "nada"})
     return avisos
 
@@ -263,7 +276,7 @@ def tipo_de_interes(nombre: str, pedir, laborables: bool, ahora: datetime, carpe
 
 
 def traer(ahora: datetime, carpeta: Path = CARPETA) -> tuple[Dia, list[str]]:
-    from src.medidor import _insistir, velas_al_dia
+    from src.medidor import _insistir, previsto_al_cerrar, velas_al_dia
     avisos, velas = [], {}
     letras, a1 = tipo_de_interes("letras", lambda: _insistir(lambda: data._yahoo("^IRX")), True, ahora, carpeta)
     euribor, a2 = tipo_de_interes("euribor", lambda: _insistir(lambda: data._fred("IR3TIB01EZM156N")), False, ahora, carpeta)
@@ -283,7 +296,13 @@ def traer(ahora: datetime, carpeta: Path = CARPETA) -> tuple[Dia, list[str]]:
     def precio_btc(momento: datetime):
         h = horas[horas.index >= momento]
         return (h.index[0].to_pydatetime(), float(h.iloc[0])) if len(h) and momento >= horas.index[0] else None
-    return Dia(mercados, velas, interes_euros(fechas, euribor), precio_btc), avisos
+    medidores = {}
+    for n in MEDIDOR_BUENO & set(velas):
+        try:
+            medidores[n] = previsto_al_cerrar(n, velas[n])
+        except Exception:                                # noqa: BLE001  (decidir() verá que falta y avisará)
+            log.exception("%s: sin medidor de riesgo", n)
+    return Dia(mercados, velas, interes_euros(fechas, euribor), precio_btc, medidores), avisos
 
 
 def _horas_bitstamp(dias=40) -> pd.Series:
@@ -329,7 +348,8 @@ def comparar(d: Dia, carpeta: Path = CARPETA) -> pd.DataFrame:
     for n, m in d.mercados.items():
         pos = cruce_medias(m.cierre, 50, 200)
         entrada[n] = (m, AnalistaDeTabla(pos if n == "EURUSD" else pos.clip(lower=0)), d.velas[n][["open", "high", "low", "close"]].reindex(m.cierre.index))
-    s = simular_cartera(entrada, caja=d.caja, capital=CAPITAL, desde=inicio).diario
+    jefe = JefeDeCartera(medidores={n: t.reindex(d.mercados[n].cierre.index) for n, t in d.medidores.items()})
+    s = simular_cartera(entrada, jefe, caja=d.caja, capital=CAPITAL, desde=inicio).diario
     t = pd.DataFrame({"robot": cuenta.set_index(pd.to_datetime(cuenta.fecha, utc=True)).capital, "simulador": s.capital}).dropna()
     return t.assign(diferencia_pct=100 * (t.robot / t.simulador - 1))
 

@@ -146,6 +146,10 @@ Para repetir los experimentos, ejecuta los archivos de `scripts/` en orden. La r
 
 El código y los informes están escritos con **Claude** (Anthropic). Yo dirijo el proyecto, decido qué se investiga y estudio e interpreto los resultados. Lo indico aquí, y no en cada commit, para que la lista de contribuidores muestre solo a personas.
 
+## Licencia
+
+[MIT](LICENSE): puedes usar, cambiar y compartir el código citando al autor. Los datos no van incluidos: cada uno los descarga de su fuente, con las condiciones de esa fuente.
+
 ## Estado
 
 Proyecto en curso. El 22-12-2026 se reorganizó el historial para quitar notas internas; los criterios y los resultados no cambiaron.

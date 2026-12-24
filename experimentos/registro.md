@@ -216,6 +216,8 @@ Reglas en [protocolo_robot.md](protocolo_robot.md). No busca estrategias: compru
 | Cada mañana | 0,59 % | menos de 0,35 % |
 | Por las mañanas, apagado 1 de cada 5 días | 0,32 % | menos de 0,32 % |
 
+**Repetido el 24-12-2026 con las reglas de la cuenta 2** (medidor bueno en el Nasdaq): 0,00 %, 0,21 % y −0,38 % tras dos años; en 8 semanas, 0,00 %, 0,27 % y 0,32 %.
+
 ## Exploraciones sueltas
 
 Miradas rápidas a los datos de desarrollo, sin protocolo previo. Sirven para entender, no para aprobar nada, pero también cuentan como intentos.

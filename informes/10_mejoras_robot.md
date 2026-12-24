@@ -50,6 +50,8 @@ Se mantiene antes de 2010 (9 %) y después (13 %). Se recalculó por otro camino
 
 **Cuánto se notaría en el robot: poco.** La parte del Nasdaq cambiaría 1,4 puntos de media (6 como mucho), porque su peso también depende de los otros dos mercados.
 
+**Decisión (24-12-2026):** el robot lo usa en el Nasdaq desde su segunda cuenta ficticia, sin esperar que gane más.
+
 ## 3. Mezclar velocidades: menos dependencia de un número
 
 Se movieron los números de las medias un 20 % arriba y abajo (nueve versiones):

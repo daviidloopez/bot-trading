@@ -5,6 +5,8 @@ Cada mañana decide qué compraría o vendería en Nasdaq 100, EURUSD y Bitcoin 
 No se espera que gane: en las pruebas no demostró ventaja ([informe 7](../informes/07_cartera_completa.md)). Sirve para comprobar **si en directo hace lo mismo que en el simulador**. Las reglas
 están en [su protocolo](../experimentos/protocolo_robot.md).
 
+Reparte el dinero según lo que se mueve cada mercado: en Nasdaq, con el medidor que mejor funcionó en las bolsas ([informe 10](../informes/10_mejoras_robot.md)); en EURUSD y Bitcoin, con uno sencillo.
+
 ## Ponerlo en marcha
 
 Con el entorno del [README](../README.md) ya creado y los datos descargados, primero un ensayo que no estrena la cuenta:

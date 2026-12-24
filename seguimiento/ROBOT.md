@@ -19,7 +19,7 @@ Y para que decida solo cada mañana en Windows:
 .\scripts\programar_robot.ps1
 ```
 
-Lo intenta cada hora entre las 08:45 y las 14:45. Solo hace falta tener el ordenador encendido y la sesión iniciada en algún momento.
+Lo intenta cada hora entre las 08:45 y las 22:45, y en cuanto ha decidido, los demás intentos no hacen nada. Solo hace falta tener el ordenador encendido y la sesión iniciada en algún momento del día.
 
 ## Verlo como en un bróker
 

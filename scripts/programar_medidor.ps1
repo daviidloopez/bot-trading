@@ -17,6 +17,7 @@ if (-not (Test-Path $python)) { throw 'No encuentro .venv. Crea antes el entorno
 $accion = New-ScheduledTaskAction -Execute $python -Argument '-W ignore -m src.medidor' -WorkingDirectory $raiz
 $cuando = New-ScheduledTaskTrigger -Daily -At $Hora
 $cuando.Repetition = (New-ScheduledTaskTrigger -Once -At $Hora -RepetitionInterval (New-TimeSpan -Hours 1) -RepetitionDuration (New-TimeSpan -Hours 6)).Repetition
+$cuando.Repetition.StopAtDurationEnd = $false       # al acabar las 6 horas, no cortar un intento a medias
 $ajustes = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
     -RunOnlyIfNetworkAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 10) -MultipleInstances IgnoreNew
 $quien = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited

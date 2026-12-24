@@ -377,7 +377,7 @@ def ejecutar_avisando() -> int:
         log.exception("El robot se ha parado")
         try:
             from src import panel
-            panel.escribir(carpeta, None, [f"Hoy todavía no ha podido decidir ({str(e)[:120]}). Lo intenta cada hora hasta las 14:45."])
+            panel.escribir(carpeta, None, [f"Hoy todavía no ha podido decidir ({str(e)[:120]}). Lo intenta cada hora hasta las 22:45."])
         except Exception:                                # noqa: BLE001
             log.exception("Tampoco se ha podido avisar en el panel")
         return 2

@@ -75,3 +75,8 @@ Solo robustez. Las reglas, los precios y los límites no cambian.
 - **Tipos de interés.** Si la fuente no responde, se usa la última copia guardada, de 30 días como mucho. Solo sirven para calcular los intereses, y cambian muy despacio.
 - **Apagones.** Si el ordenador se apaga justo mientras guarda, al repetir el día no se apunta nada dos veces.
 - **Avisos.** Si el robot no puede decidir, o lleva dos días o más sin hacerlo, se ve en el panel.
+
+## Adenda 3 (24-12-2026, antes de la primera decisión)
+
+- **Más intentos al día.** Antes probaba cada hora de 08:45 a 14:45; ahora, hasta las 22:45. Sigue habiendo una sola decisión al día, y la orden se hace al primer precio posterior.
+  Motivo: el 24-12 el ordenador estaba suspendido a las 08:45, y el día anterior una tarea lanzada a las 17:32, fuera de su horario, no terminó.

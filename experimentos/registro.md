@@ -169,6 +169,29 @@ Reglas en [protocolo_ronda8.md](protocolo_ronda8.md). Mismos datos y examen que 
 | 97 | Cada red por separado | Dirección: 50,2 % y 49,4 %. Agitación: 55,5 % y 53,4 % | Informativo |
 | 98 | Añadidas después: modelos sencillos reentrenados cada dos años, y media de sencillos y redes | Las redes no mejoran a los primeros (p = 0,86) ni la media a los sencillos (p = 0,81) | No cambian la conclusión |
 
+## Ronda 9: tres mejoras posibles para el robot (24-12-2026)
+
+Reglas en [protocolo_ronda9.md](protocolo_ronda9.md); resultados en el [informe 10](../informes/10_mejoras_robot.md). El robot en marcha no se ha tocado.
+
+| # | Experimento | Resultado | Conclusión |
+|---|---|---|---|
+| 99 | **H1.** Repartir con el medidor bueno (Combinación) en vez del sencillo | Riesgo un 1,9 % más estable (−1,7 a +5,3); p corregida = 0,40. Nasdaq +15 %, BTC +2 %, EURUSD −11 % | **No aprueba** |
+| 100 | **H2.** Mezclar tres velocidades (12/50, 25/100 y 50/200) en 29 mercados | +0,06 de Sharpe (−0,13 a +0,23); p corregida = 0,53; mejora en 18 de 29 | **No aprueba** |
+| 101 | **H3.** Añadir oro y bonos a la cartera, 2006-2024 | −0,01 de Sharpe (−0,40 a +0,38); p corregida = 0,53. Peor caída, del 11,7 % al 8,7 %, pero mayor a igual riesgo | **No aprueba** |
+| 102 | H1 con la EMA ajustada | Un 9 % menos estable | Informativo: tampoco |
+| 103 | H2 moviendo los números un 20 % (nueve versiones de cada) | Sharpe entre 0,42 y 0,53 con una velocidad; entre 0,47 y 0,52 con tres | Informativo: la mezcla depende menos del número elegido |
+| 104 | H3 con solo oro, solo bonos y las carteras sin tocar | Sharpe entre 0,78 y 0,82; la del robot, 0,85 | Informativo |
+
+## Ronda 10: el medidor bueno en otras bolsas (24-12-2026)
+
+Reglas en [protocolo_ronda10.md](protocolo_ronda10.md). Sale de la ronda 9, donde solo el Nasdaq mejoró con claridad. Mide si el riesgo es más estable, no si se gana más.
+
+| # | Experimento | Resultado | Conclusión |
+|---|---|---|---|
+| 105 | Medidor bueno frente al sencillo en seis bolsas, 1989-2024 | Riesgo un 11 % más estable (8 a 14); p < 0,001; mejora en 6 de 6; comisiones, 0,02 puntos más como mucho | **Aprueba** |
+| 106 | Por épocas | 9 % hasta 2009 y 13 % desde 2010 | Se mantiene |
+| 107 | Cuánto cambiaría el robot si lo usara en el Nasdaq | 1,4 puntos de la cuenta de media; 6 como mucho | Efecto pequeño |
+
 ## Comprobación del simulador por eventos (23-12-2026)
 
 No es una búsqueda de estrategias: se comparan los dos simuladores con las 43 pruebas ya registradas. Datos: [validacion_motor.csv](../informes/validacion_motor.csv).

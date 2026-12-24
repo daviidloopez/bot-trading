@@ -89,6 +89,8 @@ Los dos simuladores [dan lo mismo](experimentos/registro.md) en las 43 estrategi
 | ¿La cartera completa gana a comprar y no tocar nada? | **No demostrado.** Cae la mitad (12 % frente a 23 %), pero gana algo menos y la diferencia puede ser suerte | [7](informes/07_cartera_completa.md) |
 | ¿Puede un ordenador aprender hacia dónde irá el mercado? | **No demostrado.** Acierta el 50,7 % de las semanas. En cambio, sí sabe si serán más movidas de lo normal | [8](informes/08_machine_learning.md) |
 | ¿Y una red neuronal? | **Tampoco.** Acierta el 50,1 %, y en la agitación no mejora a los modelos sencillos | [9](informes/09_redes_neuronales.md) |
+| ¿Mejora el robot con varias velocidades o con más mercados? | **No demostrado** | [10](informes/10_mejoras_robot.md) |
+| ¿Un medidor mejor da un riesgo más estable? | **Sí en las bolsas** (un 11 %, en seis de seis). En EURUSD, no | [10](informes/10_mejoras_robot.md) |
 
 La base teórica está en [qué dice la literatura](informes/02_que_dice_la_literatura.md).
 

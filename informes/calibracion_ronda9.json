@@ -1,0 +1,35 @@
+{
+ "H1, sin ventaja": {
+  "universos": 120,
+  "aprueba": 0.008333333333333333
+ },
+ "H1, con ventaja": {
+  "universos": 120,
+  "aprueba": 0.9333333333333333
+ },
+ "H2, sin ventaja ni subida": {
+  "universos": 200,
+  "aprueba": 0.015,
+  "dif_media": -0.10414218979285178
+ },
+ "H2, sin ventaja, mercados que suben": {
+  "universos": 200,
+  "aprueba": 0.045,
+  "dif_media": 0.02222066867312652
+ },
+ "H2, con ventaja": {
+  "universos": 200,
+  "aprueba": 0.835,
+  "dif_media": 0.6748612112503588
+ },
+ "H3, sin ventaja": {
+  "universos": 40,
+  "aprueba": 0.025,
+  "dif_media": -0.01392768889001631
+ },
+ "H3, con ventaja": {
+  "universos": 40,
+  "aprueba": 0.2,
+  "dif_media": 0.287946440249519
+ }
+}
